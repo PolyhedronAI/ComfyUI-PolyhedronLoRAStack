@@ -12,7 +12,7 @@
 ULSAccelerator	engine_config
 DYNAMIC	ULSAnySwitch
 ULSAnySwitchInv	select,input
-ULSApplyControl	strength,start,end,pick
+ULSApplyControl	strength,start,end,pick,control_lora,control_lora_strength
 ULSAttention	attention,fallback,attention_first,first_steps,attention_last,last_steps,sparse_time_window,sparse_sink,live_check
 ULSAudioStretch	mode,pitch,fps,target_seconds,factor,trim_to_target
 ULSBlend	mode_1,opacity_1,mode_2,opacity_2,mode_3,opacity_3,length,at_the_end,preview
@@ -22,7 +22,7 @@ ULSClipAssemble	first,last,name
 ULSClipChainSource	path,tail_frames,ref_seconds
 ULSClipStore	
 ULSControlFit	target_fps,source_fps,start,frames,grid,at_the_end,width,height,size_mode,multiple,block,block_index
-ULSControlMap	mode,draw_hands,draw_face,stick_width,low,high,depth_resolution,keypoints,preview
+ULSControlMap	mode,draw_hands,draw_face,stick_width,low,high,depth_resolution,keypoints,preview,animal_sticks,animal_resolution
 ULSEmptyLatent	latent_type,width,height,length,batch_size,noise_type,noise_seed,noise_strength,duration_seconds
 ULSFastUpscale	size_mode,upscale_by,width,height,resize_method,device,divisible_by,per_batch,mute_staging_logs,keep_proportion,crop_position,pad_color
 ULSFilter	exposure,temperature,tint,contrast,gamma,shadows,highlights,saturation,vibrance,hue_shift,lut_name,lut_strength,sharpen_amount,sharpen_radius,preset,auto_mode,sharpen_threshold,detail_amount,harmonize,harmonize_amount,harmonize_ring,harmonize_tone,harmonize_seam,harmonize_window,sharpen_masking
@@ -59,7 +59,7 @@ ULSReferenceBoard	board
 ULSResolveInspector	analysis_depth,max_layers,device
 ULSRoughCutGate	after_step,timeout
 ULSSampler	dual_moe,boundary,cfg_low,seed,steps,cfg,sampler_name,scheduler,denoise,add_noise,start_at_step,end_at_step,return_with_leftover_noise,preview_mode,sigma_shift,handoff_mode,sampler_low,scheduler_low,sigma_shift_low,sigma_shift_audio
-ULSSave	filename_prefix,media_kind,image_format,image_quality,video_preset,quality,frame_rate,autoplay,pingpong,loop_count,trim_to_audio,save_metadata,save_output,mask_polarity
+ULSSave	filename_prefix,media_kind,image_format,image_quality,video_preset,quality,frame_rate,autoplay,pingpong,loop_count,trim_to_audio,save_metadata,save_output,mask_polarity,alpha_ground
 ULSSeamCheck	
 ULSSeamFix	trim_head,level_fix,fix_frames,fade_ms
 ULSSeed	seed,noise_type,noise_strength,preview_width,preview_height,noise_character

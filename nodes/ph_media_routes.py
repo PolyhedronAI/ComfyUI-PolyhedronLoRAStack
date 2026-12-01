@@ -28,6 +28,7 @@ Routes (14), each registered under the bare path AND the /api alias:
     GET  /uls/media/proc_count
 """
 
+import hashlib
 import os
 import time
 import asyncio
@@ -80,21 +81,62 @@ def _within(parent: str, child: str) -> bool:
 
 async def _stream_part_to_disk(part, out_path: str) -> int:
     """Stream one multipart part to out_path with the byte cap. Returns bytes
-    written; raises ValueError('cap') when the cap is exceeded (caller cleans up)."""
+    written; raises ValueError('cap') when the cap is exceeded.
+
+    v410 (internal v1449, field bug: re-uploading a file from the input folder
+    INTO the input folder truncated the source while the browser was still
+    reading it -> endless spinner + a cut-off original). The part now streams
+    into a private temp file next to the target; only a complete upload
+    replaces the target, in one os.replace. If the target already holds
+    byte-identical content it is left untouched. On ANY failure only the temp
+    file is removed -- never the target."""
+    d = os.path.dirname(out_path) or "."
+    tmp = os.path.join(d, ".%s.plsup-%d-%d.tmp" % (
+        os.path.basename(out_path), os.getpid(), int(time.time() * 1e6)))
+    h = hashlib.sha256()
     size = 0
-    with open(out_path, "wb") as f:
-        while True:
-            chunk = await part.read_chunk(256 * 1024)
-            if not chunk:
-                break
-            size += len(chunk)
-            if size > _MAX_UPLOAD_BYTES:
-                raise ValueError("cap")
-            f.write(chunk)
-    return size
+    try:
+        with open(tmp, "wb") as f:
+            while True:
+                chunk = await part.read_chunk(256 * 1024)
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > _MAX_UPLOAD_BYTES:
+                    raise ValueError("cap")
+                h.update(chunk)
+                f.write(chunk)
+        if _same_content(out_path, size, h.hexdigest()):
+            os.remove(tmp)            # identical file already there: no-op
+            return size
+        os.replace(tmp, out_path)
+        return size
+    except BaseException:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _same_content(path: str, size: int, digest: str) -> bool:
+    """True when path is a regular file with exactly this size and sha256."""
+    try:
+        if not os.path.isfile(path) or os.path.getsize(path) != size:
+            return False
+        h = hashlib.sha256()
+        with open(path, "rb") as f:
+            for blk in iter(lambda: f.read(1024 * 1024), b""):
+                h.update(blk)
+        return h.hexdigest() == digest
+    except OSError:
+        return False
+
 
 def _cleanup_names(out_dir: str, names) -> None:
-    """Best-effort remove a list of files from out_dir (failure-path cleanup)."""
+    """Best-effort remove a list of files from out_dir (failure-path cleanup).
+    v410: callers pass ONLY names this request newly created -- a file that
+    existed before the upload is never deleted on a failure path."""
     for nm in names:
         try:
             os.remove(os.path.join(out_dir, nm))
@@ -739,11 +781,12 @@ async def handle_media_upload(request: web.Request) -> web.Response:
     except Exception as e:
         return web.json_response({"ok": False, "error": f"not a multipart upload: {e}"}, status=400)
     saved = []
+    created = []   # v410: names that did not exist before this request
     while True:
         try:
             part = await reader.next()
         except Exception as e:
-            _cleanup_names(rp, saved)
+            _cleanup_names(rp, created)
             return web.json_response({"ok": False, "error": f"multipart read error: {e}"}, status=400)
         if part is None:
             break
@@ -755,22 +798,21 @@ async def handle_media_upload(request: web.Request) -> web.Response:
         name = _safe_media_name(raw)
         out_path = os.path.join(rp, name)
         if not _within(rp, out_path):
-            _cleanup_names(rp, saved)
+            _cleanup_names(rp, created)
             return web.json_response({"ok": False, "error": "unsafe target path"}, status=400)
+        existed = os.path.lexists(out_path)
         try:
             size = await _stream_part_to_disk(part, out_path)
         except ValueError:
-            try:
-                os.remove(out_path)
-            except OSError:
-                pass
-            _cleanup_names(rp, saved)
+            _cleanup_names(rp, created)
             return web.json_response({"ok": False, "error": f"a file exceeds the {_MAX_UPLOAD_BYTES} byte cap"}, status=413)
         except Exception as e:
-            _cleanup_names(rp, saved)
+            _cleanup_names(rp, created)
             return web.json_response({"ok": False, "error": f"write error: {e}"}, status=500)
         if name not in saved:
             saved.append(name)
+            if not existed:
+                created.append(name)
         print(f"[PLS] MediaLoader: uploaded {name} ({size} bytes) -> {rp}")
     if not saved:
         return web.json_response({"ok": False, "error": "no image/video file in the upload"}, status=400)

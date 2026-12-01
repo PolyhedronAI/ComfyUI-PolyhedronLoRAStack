@@ -1498,7 +1498,8 @@ class ULSMediaLoader:
                                  "or empty selection)")
         path = os.path.realpath(os.path.join(folder, file))
         if not os.path.isfile(path):
-            raise _NothingToLoad(f"[PLS] MediaLoader: the selected file vanished from disk: {path}")
+            raise _NothingToLoad(f"[PLS] MediaLoader: the selected file vanished from disk: {path} -- put it back "
+                                 f"there or pick another picture in this loader")
 
         kind = str(ref.get("kind", "")) or _kind_for(file)
         if kind == "video" and _audio_only(ref):

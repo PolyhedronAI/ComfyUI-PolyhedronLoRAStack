@@ -89,7 +89,9 @@ def main():
 
     req = list(S.ULSSave.INPUT_TYPES()["required"].keys())
     spec = S.ULSSave.INPUT_TYPES()["required"]["mask_polarity"]
-    need(req[-1] == "mask_polarity" and req[-2] == "save_output" and spec[1]["default"] == S.MASK_TRANSPARENT_WHITE
+    # AMENDED v410 (internal v1445): alpha_ground is appended after mask_polarity -- the order stands, nothing moved
+    _i = req.index("mask_polarity")
+    need(req[_i - 1] == "save_output" and req[_i + 1:] in ([], ["alpha_ground"]) and spec[1]["default"] == S.MASK_TRANSPARENT_WHITE
          and spec[0][0] == S.MASK_TRANSPARENT_WHITE, "P5 appended last, default = the old reading")
     js = open(os.path.join(ROOT, "web", "js", "ph_save.js"), encoding="utf-8").read()
     need('w.name === "mask_polarity"' in js and "!vals.includes(mp.value)) mp.value = vals[0]" in js,

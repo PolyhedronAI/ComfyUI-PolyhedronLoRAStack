@@ -525,7 +525,7 @@ def _segment(x0, y0, x1, y1):
 
 
 def draw_pose(frames, hands=True, face=False, feet=False, stick_width=4, point_size=3, threshold=0.3, head=True,
-              body=True, dot=4, hand_width=2, hand_dot=4):
+              body=True, dot=4, hand_width=2, hand_dot=4, animal_style="openpose"):
     """POSE_KEYPOINT frames -> IMAGE (N,H,W,3) float, black background. Order: limbs, joint dots, feet,
     hands (lines, then dots), face dots."""
     from PIL import Image, ImageDraw
@@ -589,7 +589,45 @@ def draw_pose(frames, hands=True, face=False, feet=False, stick_width=4, point_s
                     x, y = int(ck[i][0]), int(ck[i][1])
                     if cs[i] >= threshold and x > 0 and y > 0 and inside(x, y):
                         _stamp(cv, [x], [y], point_size, (255, 255, 255))
+        for animal in fr.get("animals", []):              # v1412: four-legged bodies, AP-10K (17 points)
+            ak, as_ = _pts(animal, 17)
+            img = Image.fromarray(cv)
+            d = ImageDraw.Draw(img)
+            if animal_style == "ap10k":                   # v1417: the community's drawing (controlnet_aux AP10K)
+                for li, (a, bb_) in enumerate(AP10K_PAIRS):
+                    if as_[a] < threshold or as_[bb_] < threshold:
+                        continue
+                    d.line([tuple(map(float, ak[a])), tuple(map(float, ak[bb_]))], fill=AP10K_COLORS[li],
+                           width=max(1, int(stick_width)))
+                cv[:] = np.asarray(img)
+                continue
+            for li, (a, bb_) in enumerate(ANIMAL_LIMBS):
+                if as_[a] < threshold or as_[bb_] < threshold or math.hypot(*(ak[a] - ak[bb_])) < 1:
+                    continue
+                d.polygon(_limb_polygon(ak[a], ak[bb_], stick_width), fill=ANIMAL_COLORS[li % len(ANIMAL_COLORS)])
+            cv[:] = np.asarray(img)
+            for i in range(17):
+                x, y = int(ak[i][0]), int(ak[i][1])
+                if as_[i] >= threshold and inside(x, y):
+                    _stamp(cv, [x], [y], dot, ANIMAL_COLORS[i % len(ANIMAL_COLORS)])
     return torch.from_numpy(out).float() / 255.0
+
+
+# v1412: the AP-10K animal skeleton (the convention of animal-pose estimators): 0 left eye, 1 right eye, 2 nose,
+# 3 neck, 4 root of the tail, 5-7 left shoulder / elbow / front paw, 8-10 the right, 11-13 left hip / knee / back
+# paw, 14-16 the right. Limbs drawn in OpenPose's way: a coloured stick per bone, a dot per joint.
+ANIMAL_LIMBS = [(0, 1), (0, 2), (1, 2), (2, 3), (3, 4), (3, 5), (5, 6), (6, 7), (3, 8), (8, 9), (9, 10),
+                (4, 11), (11, 12), (12, 13), (4, 14), (14, 15), (15, 16)]
+ANIMAL_COLORS = COLORS[:17]
+# v1417: the drawing every user of comfyui_controlnet_aux gets from "Animal Pose Estimator (AP10K)"
+# (dwpose/__init__.py draw_animalpose, read 26.11.2026): 17 lines in this order and these RGB colours, 5 px wide at
+# the detector's resolution, no joint dots. A control trained on THIS drawing can be fed from any real animal video
+# with tools the community already has. Pairs are 0-based here (the source counts from 1).
+AP10K_PAIRS = [(0, 1), (1, 2), (0, 2), (2, 3), (3, 8), (8, 9), (9, 10), (3, 5), (5, 6), (6, 7), (3, 4),
+               (4, 14), (14, 15), (15, 16), (4, 11), (11, 12), (12, 13)]
+AP10K_COLORS = [(255, 255, 255), (100, 255, 100), (150, 255, 255), (100, 50, 255), (50, 150, 200), (0, 255, 255),
+                (0, 150, 0), (0, 0, 255), (0, 0, 150), (255, 50, 255), (255, 0, 255), (255, 0, 0), (150, 0, 0),
+                (255, 255, 100), (0, 150, 0), (255, 255, 0), (150, 150, 150)]
 
 
 # ------------------------------------------------------------------------------ SDPose (pose from pixels)

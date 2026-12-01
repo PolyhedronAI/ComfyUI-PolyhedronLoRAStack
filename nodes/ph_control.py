@@ -34,11 +34,12 @@ import re
 import numpy as np
 
 GRIDS = ["17n+5 (video latent grid)", "8n+1", "4n+1", "any"]
-END = ["hold last frame", "loop", "cut"]
+END = ["hold last frame", "loop", "cut", "loop one walk cycle"]
+END_WALK = END[3]             # v1387: APPENDED -- the clip is searched for ONE walk cycle and only that is looped
 SIZE_MODES = ["fit (pad)", "fill (crop)", "stretch", "match the reference figure"]
 SIZE_MATCH = SIZE_MODES[3]
 MAP_MODES = ["pose (SDPose)", "depth (Depth Anything 3)", "canny", "gray", "scribble", "soft edges",
-             "keypoints (draw only)"]
+             "keypoints (draw only)", "animal pose (AP-10K)"]     # v1421: appended -- real animals, community drawing
 POSE_TYPE = "POSE_KEYPOINT"
 
 
@@ -199,7 +200,7 @@ def reference_vis(reference):
     return _backdrop_vis((a[..., :3] * 255.0 + 0.5).astype(np.uint8))
 
 
-# PUBLIC build: the pixel family (ph_sprite_prop, ph_turntable) is not in this pack -- the two small readers
+# PUBLIC build: the pixel family (sprite prop, turntable) is not in this pack -- the two small readers
 # Control Fit needs from it live here, word for word.
 BORDER_TOL = 3           # a flat backdrop: border colour +- this per channel
 LEG_BAND = 0.38          # the lower share of the figure's box that holds the legs (stride width)
@@ -259,7 +260,63 @@ def warp_frames(x, plan, W, H, chunk=8):
     return out
 
 
-def cycle_numbers(vis, n_src_span, src_fps, dst_fps, looped):
+WALK_CONTACT = 0.80            # a stride maximum this near the widest stride of the clip is a contact
+WALK_STAND = 0.50              # a narrowest stride below this share of the cycle's other one: the figure stands
+
+
+def _strides(vis):
+    return stride_widths(vis)[:, 0]
+
+
+def walk_cycle(vis, first=0):
+    """v1387: the ONE walk cycle of a clip. vis (N,H,W) bool, the figure over the source frames; first: the search
+    starts here. -> (a, b, lines) -- the source frames a .. b-1 are two steps, from a contact (widest stride) to
+    the next contact of the SAME leg -- or (None, None, lines) when the clip does not show one.
+    A mocap clip is rarely one cycle: it walks several steps and often starts or ends standing. Contacts are the
+    stride's maxima; every pair two contacts apart is a candidate; one that holds a standing frame (a narrowest
+    stride far below the other step's) is left out; of the rest the one whose first frame looks most like the frame
+    after its last (share of common pixels) closes the loop best -- the earliest on a tie."""
+    import numpy as np
+    v = np.asarray(vis, bool)
+    n = int(v.shape[0])
+    w = np.nan_to_num(_strides(v), nan=0.0)
+    lines = []
+    if n < 8 or not w.max() > 0:
+        return None, None, ["no walk cycle found: %s" % ("fewer than 8 source frames" if n < 8 else "no figure")]
+    top = float(w[int(first):].max()) if int(first) < n else 0.0
+    peaks = []
+    for i in range(max(1, int(first)), n - 1):
+        if w[i] >= WALK_CONTACT * top and w[i] >= w[i - 1] and w[i] > w[i + 1]:
+            if peaks and i - peaks[-1] < 2:
+                continue
+            peaks.append(i)
+    if len(peaks) < 3:
+        return None, None, ["no walk cycle found: %d contact(s) in the clip (source frame(s) %s), three are needed "
+                            "-- a contact at the clip's very first or last frame does not count"
+                            % (len(peaks), ", ".join(str(p) for p in peaks) or "none")]
+    best = None
+    for k in range(len(peaks) - 2):
+        a, m, b = peaks[k], peaks[k + 1], peaks[k + 2]
+        lo1, lo2 = float(w[a:m + 1].min()), float(w[m:b + 1].min())
+        if min(lo1, lo2) < WALK_STAND * max(lo1, lo2):
+            lines.append("contacts %d-%d-%d left out: the figure stands between them (narrowest strides %.0f and "
+                         "%.0f px)" % (a, m, b, lo1, lo2))
+            continue
+        inter = float(np.logical_and(v[a], v[b]).sum())
+        union = float(np.logical_or(v[a], v[b]).sum()) or 1.0
+        score = inter / union
+        if best is None or score > best[0] + 1e-9:
+            best = (score, a, b, m)
+    if best is None:
+        return None, None, lines + ["no walk cycle found: every pair of steps holds a standing frame"]
+    score, a, b, m = best
+    lines.append("one walk cycle: source frames %d-%d (%d frames; contacts at %s; steps of %d and %d frames; the "
+                 "loop closes on %.0f %% common pixels)" % (a, b - 1, b - a, ", ".join(str(p) for p in peaks),
+                                                              m - a, b - m, 100.0 * score))
+    return a, b, lines
+
+
+def cycle_numbers(vis, n_src_span, src_fps, dst_fps, looped, known=None, n_out=0):
     """-> (cycle_frames, contact_frame, lines). cycle_frames: the output frames one pass of the source takes when
     it is looped (0 = not looped). contact_frame: a frame with the widest stride of the figure (vis, the fitted
     frames), at least two cycles into the clip and with a whole cycle after it -- the model has found its gait by
@@ -272,6 +329,17 @@ def cycle_numbers(vis, n_src_span, src_fps, dst_fps, looped):
     P = int(round(per))
     lines = ["one pass of the source = %.2f output frames%s" % (per, "" if abs(per - P) < 1e-6 else
              " -- not a whole number: the cycle drifts against the frames (pick a source rate that divides)")]
+    if known is not None and int(known) >= 0 and P >= 2:
+        # v1388: the contact is KNOWN (a computed motion names it) -- nothing is measured, so a walk and its mirror
+        # view cannot land a frame apart on a flat maximum.
+        c0 = int(round(int(known) * float(dst_fps) / float(src_fps))) % P
+        c = c0
+        while c < 2 * P:
+            c += P
+        while n_out and c + P > int(n_out) and c - P >= 0:
+            c -= P
+        lines.append("contact given (source frame %d) -> frame %d of the cycle -> contact_frame %d" % (int(known), c0, c))
+        return P, c, lines
     if vis is None or P < 2:
         return P, -1, lines
     n = int(vis.shape[0])
@@ -289,7 +357,7 @@ def cycle_numbers(vis, n_src_span, src_fps, dst_fps, looped):
 
 
 def fit(images, src_fps, dst_fps, start_s, frames, grid, end, width, height, size_mode, multiple=32, mask=None,
-        block=0, block_index=0, reference=None):
+        block=0, block_index=0, reference=None, contact=None):
     """-> (images, mask or None, report dict)."""
     images, mask, blk = take_block(images, block, block_index, mask)
     n_src = int(images.shape[0])
@@ -304,7 +372,27 @@ def fit(images, src_fps, dst_fps, start_s, frames, grid, end, width, height, siz
         count = snap_count(want, grid)
         if end == "cut" and count > max(1, avail):
             count = snap_count(max(1, avail), grid)
-        idx, note = frame_indices(n_src, src_fps, dst_fps, start_s, count, end) if n_src > 1 else ([0] * count, "")
+        walk = None
+        if end == END_WALK and n_src > 1:
+            # v1387: one measured walk cycle is looped -- the figure is read on the mask, without one on the
+            # non-black pixels, from the frame `start` on.
+            sfw = float(src_fps) if src_fps and src_fps > 0 else float(dst_fps)
+            mkw = None if mask is None else (mask if mask.ndim == 3 else mask[None])
+            if mkw is not None and mkw.shape[0] == n_src and bool((mkw > 0.5).any()):
+                wvis = (mkw > 0.5).cpu().numpy()
+            else:
+                wvis = (images[..., :3].amax(-1) > 0.04).cpu().numpy()
+            wa, wb, wlines = walk_cycle(wvis, int(math.floor(start_s * sfw)))
+            if wa is None:
+                idx, note = frame_indices(n_src, src_fps, dst_fps, start_s, count, "loop")
+                note = "looped the WHOLE clip"
+                walk = (None, None, wlines)
+            else:
+                loc, _ = frame_indices(wb - wa, src_fps, dst_fps, 0.0, count, "loop")
+                idx, note = [wa + i for i in loc], "one walk cycle looped"
+                walk = (wa, wb, wlines)
+        else:
+            idx, note = frame_indices(n_src, src_fps, dst_fps, start_s, count, end) if n_src > 1 else ([0] * count, "")
         if n_src == 1 and count > 1:
             note = "one image repeated"
     h, w = int(images.shape[1]), int(images.shape[2])
@@ -352,9 +440,15 @@ def fit(images, src_fps, dst_fps, start_s, frames, grid, end, width, height, siz
            "note": note, "seconds": len(idx) / float(dst_fps), "block": blk, "match": match}
     sf = float(src_fps) if src_fps and src_fps > 0 else float(dst_fps)
     k0 = int(math.floor(start_s * sf))
+    span = n_src - k0
+    if n_src > 1 and len(idx) > 1 and end == END_WALK and walk and walk[0] is not None:
+        span = walk[1] - walk[0]
     vis = match["fig"] if match else (None if m_out is None or not bool((m_out > 0.5).any()) else (m_out > 0.5).numpy())
     rep["cycle_frames"], rep["contact_frame"], rep["cycle_lines"] = cycle_numbers(
-        vis, n_src - k0, sf, float(dst_fps), end == "loop" and n_src > 1 and len(idx) > 1)
+        vis, span, sf, float(dst_fps), end in ("loop", END_WALK) and n_src > 1 and len(idx) > 1,
+        None if (contact is None or (end == END_WALK and n_src > 1)) else int(contact) - k0, len(idx))
+    if n_src > 1 and end == END_WALK and walk:
+        rep["cycle_lines"] = list(walk[2]) + list(rep["cycle_lines"])
     if match:
         match.pop("fig")
     return out, m_out, rep
@@ -732,11 +826,16 @@ def _core():
     return ph_control_core
 
 
-def draw_keypoints(frames, hands=True, face=False, feet=False, stick_width=4, point_size=3, threshold=0.3, head=True):
-    """POSE_KEYPOINT list -> IMAGE (N,H,W,3) in the OpenPose / DWPose drawing convention (own drawer)."""
+ANIMAL_STICKS = ["openpose colours (as v1412)", "AP-10K community drawing (controlnet_aux)"]
+
+
+def draw_keypoints(frames, hands=True, face=False, feet=False, stick_width=4, point_size=3, threshold=0.3, head=True,
+                   animal_sticks=None):
+    """POSE_KEYPOINT list -> IMAGE (N,H,W,3) in the OpenPose / DWPose drawing convention (own drawer).
+    animal_sticks (v1417): how four-legged bodies are drawn -- ANIMAL_STICKS[1] = the community's AP-10K drawing."""
     draw_pose = _core().draw_pose
     return draw_pose(frames, bool(hands), bool(face), bool(feet), int(stick_width), int(point_size),
-                     float(threshold), bool(head))
+                     float(threshold), bool(head), animal_style="ap10k" if animal_sticks == ANIMAL_STICKS[1] else "openpose")
 
 
 # ------------------------------------------------------------------------------ model caches (comfy.* loaders)
@@ -885,6 +984,98 @@ def apply(model, model_patch, vae, strength, start, end, control=None, mask=None
            "size": (int(control.shape[2]), int(control.shape[1])) if control is not None else None,
            "inpaint": mask is not None, "sigma": (s0, s1)}
     return m, rep
+
+
+# ------------------------------------------------------------------------------ v1421 animal pose (real frames)
+def _ap():
+    try:
+        from . import ph_animal_pose as AP
+    except ImportError:              # flat import in the guards
+        import ph_animal_pose as AP
+    return AP
+
+
+def animal_pose_frames(x, resolution=512, engine=None):
+    """IMAGE (N,H,W,3) float -> (control IMAGE at the detect size, POSE_KEYPOINT frames at the frame size, note).
+    The community's chain (ph_animal_pose): find the animals, read 17 AP-10K points, draw its 17 lines."""
+    import torch
+    AP = _ap()
+    if engine is None:
+        det, pose = AP.model_paths()
+        engine = _cached(("animalpose", det, pose, os.path.getmtime(det), os.path.getmtime(pose)),
+                         lambda: AP.Engine(det, pose))
+    H, W = int(x.shape[1]), int(x.shape[2])
+    pics, kps, found, empty = [], [], 0, 0
+    for i in range(int(x.shape[0])):
+        rgb = (x[i, ..., :3].clamp(0, 1) * 255.0).round().to(torch.uint8).cpu().numpy()
+        img, animals, (ht, wt) = engine.frame(rgb, resolution)
+        pics.append(torch.from_numpy(img.astype(np.float32) / 255.0))
+        kps.append(AP.keypoint_frame(animals, W / float(wt), H / float(ht), W, H))
+        found += len(animals)
+        empty += 0 if animals else 1
+    note = "%d frame(s), %d animal(s) found, %s, detect %d px" % (len(pics), found, engine.backend, int(resolution))
+    if empty:
+        note += " -- %d frame(s) without an animal: black" % empty
+    return torch.stack(pics, 0), kps, note
+
+
+# ------------------------------------------------------------------------------ v1420 control LoRA (C5)
+# Frank 27.11. (animal control, C5): a LoRA trained on the control tower (trainer "Control", keys lora_unet_control_*)
+# does nothing in a LoRA Stack -- Core builds a LoRA's key map from the MAIN model's diffusion_model.* weights
+# (comfy/lora.py model_lora_keys_unet), the control net is a separate model patch. Here the key map is built from the
+# control model's OWN weights and the LoRA is added to a CLONE of its patcher; the control patch hands that patcher to
+# ComfyUI's loader (_ControlBase.models), which applies the patches when it loads it -- the same road as for the main
+# model, int8 weights included. No key matching = a loud error, never a silent no-op.
+NO_LORA = "(none)"
+
+
+def control_lora_keymap(model_patch):
+    """LoRA key -> control-model weight key: lora_unet_<path>, lora_unet_control_<path> (a trainer prefix) and the
+    plain module path, each for every *.weight of the control model."""
+    km = {}
+    for k in model_patch.model.state_dict().keys():
+        if not k.endswith(".weight"):
+            continue
+        base = k[:-len(".weight")]
+        flat = base.replace(".", "_")
+        for pre in ("lora_unet_", "lora_unet_control_", "lycoris_"):
+            km[pre + flat] = k
+        km[base] = k
+    return km
+
+
+def lora_modules(lora_sd):
+    """The module names a LoRA file carries (prefix before .lora_up / .lora_down / .alpha / .lora_A / .lora_B ...)."""
+    out = set()
+    for k in lora_sd.keys():
+        for tail in (".lora_up.weight", ".lora_down.weight", ".alpha", ".lora_A.weight", ".lora_B.weight",
+                     ".lora_mid.weight", ".diff", ".diff_b"):
+            if k.endswith(tail):
+                out.add(k[:-len(tail)])
+                break
+    return out
+
+
+def apply_control_lora(model_patch, lora_sd, strength, name="control LoRA"):
+    """-> (patcher with the LoRA, report). Raises when no key of the LoRA reaches the control model."""
+    import comfy.lora
+    mods = lora_modules(lora_sd)
+    patches = comfy.lora.load_lora(lora_sd, control_lora_keymap(model_patch), log_missing=False)
+    if not patches:
+        ctl = sorted(model_patch.model.state_dict().keys())[:3]
+        raise ValueError("[PLS] Apply Control: %s reaches NO weight of the control model (%d LoRA module(s), e.g. %s; "
+                         "the control model has e.g. %s). Is it a LoRA of this control file (trainer type "
+                         "'Control')? A LoRA of the main model belongs into the LoRA Stack." % (
+                             name, len(mods), ", ".join(sorted(mods)[:2]) or "-", ", ".join(ctl)))
+    mp = model_patch.clone()
+    done = mp.add_patches(patches, float(strength))
+    return mp, {"layers": len(done), "modules": len(mods), "strength": float(strength)}
+
+
+def load_control_lora(name):
+    import comfy.utils
+    path = resolve_file("loras", name, "Apply Control", "control_lora")
+    return _cached(("clora", path, os.path.getmtime(path)), lambda: comfy.utils.load_torch_file(path, safe_load=True))
 
 
 # ------------------------------------------------------------------------------ nodes
@@ -1064,7 +1255,12 @@ class ULSControlFit:
                                "4n+1 or any."}),
                 "at_the_end": (END, {"default": END[0],
                     "tooltip": "When the clip is shorter than the frames wanted: hold its last frame, loop it, or "
-                               "cut the count down."}),
+                               "cut the count down. 'loop one walk cycle': the clip is searched for ONE walk cycle "
+                               "(two steps, from a contact to the next contact of the same leg, no standing frame) "
+                               "and only that is looped -- for a motion clip that walks several steps or starts "
+                               "standing. The figure is read on the mask, without one on the non-black pixels; "
+                               "cycle_frames is then the length of that cycle. No cycle found: the whole clip is "
+                               "looped and the info says so."}),
                 "width": ("INT", {"default": 0, "min": 0, "max": 8192, "step": 32,
                     "tooltip": "Target width. 0 = from the clip (or from height, keeping the aspect)."}),
                 "height": ("INT", {"default": 0, "min": 0, "max": 8192, "step": 32,
@@ -1091,6 +1287,13 @@ class ULSControlFit:
                 "reference": ("IMAGE", {"tooltip": "For 'match the reference figure': the picture whose figure the "
                                                    "control must match (alpha, or a flat backdrop). Its size is "
                                                    "read as the target frame's."}),
+                # v1388: APPENDED -- a contact that is known instead of measured.
+                "contact": ("INT", {"forceInput": True,
+                                    "tooltip": "Optional: a source frame known to be a contact (Polyhedron Motion's "
+                                               "contact_frame). Wired, contact_frame is counted from it and nothing "
+                                               "is measured -- every direction of one motion gets the same frame. "
+                                               "Not read with 'loop one walk cycle' (that cycle starts on its own "
+                                               "contact)."}),
             },
         }
 
@@ -1113,7 +1316,7 @@ class ULSControlFit:
                    "control templates and for inpainting sources.")
 
     def fit(self, images, target_fps, source_fps, start, frames, grid, at_the_end, width, height, size_mode,
-            multiple, block=0, block_index=0, fps=None, mask=None, reference=None):
+            multiple, block=0, block_index=0, fps=None, mask=None, reference=None, contact=None):
         import torch
         try:          # v1216: no control from the loader's empty frame
             from .uls_placeholder import refuse
@@ -1123,7 +1326,7 @@ class ULSControlFit:
         src = float(source_fps) if float(source_fps) > 0 else (float(fps) if fps else float(target_fps))
         out, m_out, rep = fit(images, src, float(target_fps), float(start), int(frames), grid, at_the_end,
                               int(width), int(height), size_mode, int(multiple), mask, int(block), int(block_index),
-                              reference)
+                              reference, contact)
         if m_out is None:
             m_out = torch.zeros((out.shape[0], out.shape[1], out.shape[2]))
         info = ("Control Fit: %d frame(s) %dx%d at %.2f fps (%.3f s) from %d source frame(s) at %.2f fps, frames "
@@ -1184,6 +1387,19 @@ class ULSControlMap:
                     "tooltip": "Show the control frames in the node (a clip plays as a small animated WebP, an image "
                                "as a still). To keep them -- as a template for another run -- wire `control` into "
                                "a Save node."}),
+                # v1417: APPENDED (#577 law)
+                "animal_sticks": (ANIMAL_STICKS, {"default": ANIMAL_STICKS[0],
+                    "tooltip": "keypoints mode, four-legged bodies: how the 17 AP-10K points are drawn. 'AP-10K "
+                               "community drawing' = the lines and colours of the widely used animal pose "
+                               "preprocessor (17 lines, no joint dots; stick_width 5 at 512 px is its size) -- "
+                               "pick it for anything you want to share or to train a control on, so real animal "
+                               "videos read by that preprocessor give the same picture. 'openpose colours' = the "
+                               "earlier drawing of this node (kept for older workflows)."}),
+                # v1421: APPENDED (#577 law) -- the detect resolution of animal pose (the community's 512)
+                "animal_resolution": ("INT", {"default": 512, "min": 64, "max": 2048, "step": 64,
+                    "tooltip": "animal pose: the frame is scaled so its SHORT side has this size before the animal is "
+                               "found and its 17 points are read (the community preprocessor's detect resolution, "
+                               "512). The picture is drawn at this size -- lines 5 px -- and scaled to the frame."}),
             },
         }
 
@@ -1205,7 +1421,7 @@ class ULSControlMap:
                    "One node for every control a Fun ControlNet Union reads.")
 
     def make(self, mode, pose_model, depth_model, draw_hands, draw_face, stick_width, low, high, depth_resolution,
-             images=None, keypoints=None, preview=True):
+             images=None, keypoints=None, preview=True, animal_sticks=None, animal_resolution=512):
         import torch
         kp_out = keypoints
         note = ""
@@ -1213,7 +1429,7 @@ class ULSControlMap:
             if not keypoints:
                 raise ValueError("[PLS] Control Map: keypoints mode needs the keypoints input (e.g. from Mesh Ring "
                                  "Render).")
-            out = draw_keypoints(keypoints, draw_hands, draw_face, False, stick_width)
+            out = draw_keypoints(keypoints, draw_hands, draw_face, False, stick_width, animal_sticks=animal_sticks)
             note = "%d frame(s) drawn from keypoints" % len(keypoints)
         else:
             if images is None:
@@ -1236,6 +1452,8 @@ class ULSControlMap:
                                      "models/geometry_estimation.")
                 out = by_chunks(lambda c: da3_depth(c, depth_model, depth_resolution), x)
                 note = "%d frame(s), near = bright" % x.shape[0]
+            elif mode.startswith("animal"):                                    # v1421
+                out, kp_out, note = animal_pose_frames(x, int(animal_resolution))
             elif mode == "canny":
                 out = by_chunks(lambda c: canny_map(c, low, high), x, device=dev)
                 note = "thresholds %.2f / %.2f" % (low, high)
@@ -1288,6 +1506,13 @@ class ULSApplyControl:
                 "mask": ("MASK", {"tooltip": "Inpainting: white = regenerate under the control, black = keep."}),
                 "source": ("IMAGE", {"tooltip": "Inpainting: the frames behind the mask (kept where it is black)."}),
                 "control_patch": ("MODEL_PATCH", {"tooltip": "Overrides control_model: a patch loaded elsewhere."}),
+                # v1420: APPENDED (#577 law) -- a LoRA trained on the control tower (C5)
+                "control_lora": ([NO_LORA] + _files("loras"), {"default": NO_LORA,
+                    "tooltip": "A LoRA trained on the CONTROL model (trainer type 'Control'), put on the control "
+                               "net here -- a LoRA Stack cannot reach it (it patches the main model only). "
+                               "(none) = the control file as it is."}),
+                "control_lora_strength": ("FLOAT", {"default": 1.0, "min": -4.0, "max": 4.0, "step": 0.01,
+                    "tooltip": "Strength of the control LoRA (1.0 = as trained)."}),
             },
         }
 
@@ -1309,7 +1534,7 @@ class ULSApplyControl:
                    "combine controls.")
 
     def apply(self, model, vae, control_model, strength, start, end, pick=-1, control=None, mask=None, source=None,
-              control_patch=None):
+              control_patch=None, control_lora=NO_LORA, control_lora_strength=1.0):
         if float(end) < float(start):
             raise ValueError("[PLS] Apply Control: end (%.2f) lies before start (%.2f)." % (end, start))
         control, mask, source = pick_frame(int(pick), control, mask, source)
@@ -1319,6 +1544,12 @@ class ULSApplyControl:
                 control_model = pick_control(model_family(model), controls_on_disk())        # v1386
                 took = "control_model was not picked: took the one fitting file on disk, %s -- " % _ww().strip(control_model)
             control_patch = load_patch(control_model)
+        lora_note = ""
+        if control_lora and str(control_lora) != NO_LORA and float(control_lora_strength) != 0:     # v1420
+            control_patch, lrep = apply_control_lora(control_patch, load_control_lora(control_lora),
+                                                     float(control_lora_strength), str(control_lora))
+            lora_note = "; control LoRA %s x%.2f on %d layer(s) of %d module(s)" % (
+                os.path.basename(str(control_lora)), lrep["strength"], lrep["layers"], lrep["modules"])
         m, rep = apply(model, control_patch, vae, float(strength), float(start), float(end), control, mask, source)
         what = describe_patch(control_patch)
         if "skipped" in rep:
@@ -1334,5 +1565,6 @@ class ULSApplyControl:
                     info += " -- %d frames are off the 17n+5 grid (Control Fit snaps them)" % rep["frames"]
         if took:
             info = info.replace("Apply Control: ", "Apply Control: " + took, 1)
+        info += lora_note
         print("[PLS] " + info)
         return (m, info)

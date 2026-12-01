@@ -202,9 +202,10 @@ _need(isinstance(bad, tuple) and len(bad) == 3, "L5 a preview that cannot be wri
 # ---------------------------------------------------------------- L6
 print("L6 the widget")
 opt = list(CT.ULSControlMap.INPUT_TYPES()["optional"].items())
-_need(opt[-1][0] == "preview" and opt[-1][1][0] == "BOOLEAN" and opt[-1][1][1]["default"] is True, "L6 preview: appended, default True")
+_prev = [o for o in opt if o[0] == "preview"][0]   # AMENDED v1417/v1421: animal_sticks, animal_resolution appended after it
+_need([o[0] for o in opt][-3:] == ["preview", "animal_sticks", "animal_resolution"] and _prev[1][0] == "BOOLEAN" and _prev[1][1]["default"] is True, "L6 preview: appended, default True")
 wo = list(ROOT.glob("WIDGET_ORDER_baseline_v*.txt"))
-_need(len(wo) == 1 and "\nULSControlMap\tmode,draw_hands,draw_face,stick_width,low,high,depth_resolution,keypoints,preview\n" in wo[0].read_text(),
+_need(len(wo) == 1 and "\nULSControlMap\tmode,draw_hands,draw_face,stick_width,low,high,depth_resolution,keypoints,preview,animal_sticks,animal_resolution\n" in wo[0].read_text(),
       "L6 WIDGET_ORDER: preview at the end of Control Map")
 
 # ---------------------------------------------------------------- S

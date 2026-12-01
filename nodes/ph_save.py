@@ -32,6 +32,7 @@ failure there logs and degrades, it never loses the render.
 """
 
 import os
+import re
 from fractions import Fraction   # v1280: stdlib, always -- the PyAV path needs it even without comfy_api
 
 import numpy as np
@@ -309,6 +310,16 @@ class ULSSave:
                                "is wired, else the alpha comes out inverted. A mask saved alone is written as "
                                "it is either way.",
                 }),
+                # v1445 (Frank 30.11.: "transparent wird schwarz -- ich kann die Outline nicht sauber sehen"):
+                # APPENDED -- older workflows keep every value in place
+                "alpha_ground": ("STRING", {
+                    "default": "",
+                    "tooltip": "Empty = transparency is kept (as before). A colour -- white, black or a hex such "
+                               "as #ffffff -- lays everything transparent onto that colour and writes the file "
+                               "without alpha: a copy to LOOK at (a viewer shows transparency as black, and a dark "
+                               "outline vanishes in it). Works for a wired mask and for an RGBA image, stills and "
+                               "clips. For the asset itself leave it empty.",
+                }),
             },
             "optional": {
                 "image": ("IMAGE", {"tooltip": "Still(s) or video frames [N,H,W,3|4]."}),
@@ -328,6 +339,8 @@ class ULSSave:
                                                            "frame) -- written as <name>_keypoints.json beside the "
                                                            "picture / clip, or alone when nothing else is wired. "
                                                            "Readable by the OpenPose tool family."}),
+                # PUBLIC build: the optional `skeleton` input (BVH export) is left out -- no node of this pack makes a
+                # PLS_SKELETON (that comes from the motion nodes, which are not public); the code behind it never runs.
             },
             "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"},
         }
@@ -354,17 +367,23 @@ class ULSSave:
     # -- dispatch -------------------------------------------------------------
     def save(self, filename_prefix, media_kind, image_format, image_quality,
              video_preset, quality, frame_rate, autoplay, pingpong, loop_count,
-             trim_to_audio, save_metadata, save_output, mask_polarity=None,
+             trim_to_audio, save_metadata, save_output, mask_polarity=None, alpha_ground="",
              image=None, video=None, audio=None, mask=None, keypoints=None,
-             prompt=None, extra_pnginfo=None):
+             prompt=None, extra_pnginfo=None, skeleton=None):
         # v1298: the date tokens are resolved ONCE for the whole save -- every file of it carries the same time
         filename_prefix = U.freeze_date_tokens(filename_prefix)
         # v1218: keypoints ride beside the media -- or alone (then only the JSON is written). v1298: beside media
         # they are written AFTER it and take the media file's own name (<media name>_keypoints.json): the same stem
         # and the same counter (the JSON written first used to take a counter of its own).
-        if keypoints is not None and image is None and video is None and audio is None and mask is None:
-            kp_path = self._save_keypoints(keypoints, filename_prefix, save_output)
-            return {"result": (kp_path, float(_fps_of(video, frame_rate)))}
+        nothing_else = image is None and video is None and audio is None and mask is None
+        if (keypoints is not None or skeleton is not None) and nothing_else:
+            path_ = None
+            if keypoints is not None:
+                path_ = self._save_keypoints(keypoints, filename_prefix, save_output)
+            if skeleton is not None:                    # v1397: beside the keypoints, or alone
+                b = self._save_bvh(skeleton, filename_prefix, save_output, float(frame_rate), beside=path_)
+                path_ = path_ or b
+            return {"result": (path_, float(_fps_of(video, frame_rate)))}
         kind = U.resolve_media_kind(
             media_kind, image is not None, video is not None, audio is not None,
             n_frames=(int(image.shape[0]) if image is not None else 1),
@@ -375,6 +394,33 @@ class ULSSave:
         if mask is not None and kind != "mask" and mask_polarity_visible(mask_polarity):
             mask = 1.0 - mask
             print("[PLS] Save: mask read as white = visible (Cutout convention) -> alpha = mask")
+        ground = ground_rgb(alpha_ground)
+        if ground is not None and image is not None and video is None and kind != "mask" and (
+                mask is not None or int(image.shape[-1]) == 4):
+            # v1445: everything transparent is laid onto the colour; the file is written without alpha
+            vis = (1.0 - mask) if mask is not None else image[..., 3]
+            if vis.dim() == 2:
+                vis = vis[None]
+            if vis.shape[0] != image.shape[0]:
+                vis = vis[:1].expand(image.shape[0], *vis.shape[1:])
+            if tuple(vis.shape[1:3]) == tuple(image.shape[1:3]):
+                import torch as _t
+                v = vis.clamp(0.0, 1.0)[..., None].to(image.dtype)
+                g = _t.tensor(ground, dtype=image.dtype, device=image.device)
+                image = image[..., :3] * v + g * (1.0 - v)
+                mask = None
+                print("[PLS] Save: alpha_ground %s -- transparent areas laid onto it, written without alpha"
+                      % str(alpha_ground).strip())
+            else:
+                print("[PLS] Save: alpha_ground not used -- the mask (%s) is not the size of the image (%s)"
+                      % (tuple(vis.shape[1:3]), tuple(image.shape[1:3])))
+        elif (mask is None and image is not None and video is None and kind not in ("mask", "image")
+              and int(image.shape[0]) > 1 and int(image.shape[-1]) == 4 and U.preset(video_preset).get("alpha")):
+            # v1444 (Frank 30.11.: "ein transparentes GIF"): a clip whose IMAGE carries alpha (RGBA -- Pixelize,
+            # Sprite Loop) and no MASK: its 4th channel is the alpha, as for stills since v648. Only for presets
+            # that hold alpha (GIF, WebP, WebM, ProRes 4444); the others are written as before.
+            mask = 1.0 - image[..., 3]
+            print("[PLS] Save: the clip's own alpha (RGBA) is used -- no mask wired")
 
         # v621: the resolved fps is exposed as a second output (Slot 1, appended --
         # the append-only output rule; 'path' stays Slot 0). A wired VIDEO carries
@@ -406,6 +452,10 @@ class ULSSave:
             res0 = tuple(out.get("result", ())) if isinstance(out, dict) else tuple(out or ())
             media = res0[0] if res0 and isinstance(res0[0], str) and os.path.isfile(res0[0]) else None
             self._save_keypoints(keypoints, filename_prefix, save_output, beside=media)
+        if skeleton is not None:                        # v1397: beside the media, named after it
+            res0 = tuple(out.get("result", ())) if isinstance(out, dict) else tuple(out or ())
+            media = res0[0] if res0 and isinstance(res0[0], str) and os.path.isfile(res0[0]) else None
+            self._save_bvh(skeleton, filename_prefix, save_output, float(fps), beside=media)
 
         # append fps as the second result slot without disturbing the ui payload
         res = tuple(out.get("result", ())) if isinstance(out, dict) else tuple(out or ())
@@ -438,6 +488,15 @@ class ULSSave:
         print(f"[PLS] Save: {len(frames)} keypoint frame(s), {people} person detection(s) -> {subfolder}/"
               f"{os.path.basename(path)}")
         return path
+
+    # -- skeleton as BVH (v1397) ---------------------------------------------------
+    def _save_bvh(self, skeleton, filename_prefix, save_output, fps, beside=None):
+        """PLS_SKELETON {names, parent, frames} -> <name>.bvh (ph_motion_bvh.write: metres, the root's place in its
+        position channels, ZXY rotations). `beside` = the media / keypoint file just written: the BVH takes its
+        name (<media name>.bvh, a keypoint JSON's _keypoints left off)."""
+        # PUBLIC build: the BVH writer belongs to the motion nodes, which are not part of this pack (no node here
+        # makes a PLS_SKELETON, and the skeleton input is left out) -- this path cannot be reached; it says so.
+        raise ValueError("Save (skeleton): BVH export is not part of the public pack.")
 
     # -- image ----------------------------------------------------------------
     def _save_image(self, image, mask, image_format, image_quality,
@@ -811,7 +870,20 @@ class ULSSave:
             if p["ext"] == "webp":
                 pil_frames[0].save(path, "WEBP", lossless=True, **save_kwargs)
             else:  # gif
-                pil_frames[0].convert("RGBA" if mask is not None else "P").save(path, "GIF", **save_kwargs)
+                # v1426: one exact palette for the whole clip, no dithering. Pillow's own convert("P") put frame 1 on
+                # the web palette with error diffusion (97 % of a pixel-art frame off) and gave every later frame
+                # its own palette -- pixel art came out speckled.
+                pf, note = gif_frames(pil_frames, mask is not None)
+                if note:
+                    print("[PLS] Save GIF: " + note)
+                save_kwargs["append_images"] = pf[1:]
+                # v1452 (Frank's PH_085439): GIF keeps frame times in 1/100 s -- 1000/24 = 41.7 ms was stored as
+                # 40 ms, the clip ran at 25 fps (4 % fast). Per-frame times on the 10 ms grid whose running sum
+                # follows the true clock (24 fps: 40,40,40,40,40,50 ...) keep the speed exact.
+                save_kwargs["duration"] = gif_durations(len(pf), fps)
+                if mask is not None:
+                    save_kwargs["transparency"] = 0
+                pf[0].save(path, "GIF", optimize=False, **save_kwargs)
 
     def _write_pyav(self, frames, mask, audio_dict, p, fps, quality, path):
         """The pro-master encoder on ComfyUI's bundled PyAV. 10-bit pix_fmts get a
@@ -944,3 +1016,97 @@ class ULSSave:
             f.setsampwidth(2)
             f.setframerate(sr)
             f.writeframes(pcm.tobytes())
+
+
+def ground_rgb(text):
+    """v1445: alpha_ground -> (r, g, b) floats 0..1, or None for 'keep the transparency' (empty, junk)."""
+    t = str(text or "").strip().lower()
+    if not t or t in ("none", "off", "transparent", "keep"):
+        return None
+    t = {"white": "ffffff", "black": "000000"}.get(t, t.lstrip("#"))
+    if len(t) == 3:
+        t = "".join(c * 2 for c in t)
+    try:
+        if len(t) != 6:
+            raise ValueError(t)
+        return tuple(int(t[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+    except ValueError:
+        print("[PLS] Save: alpha_ground %r is not a colour (white, black, #rrggbb) -- transparency kept" % (text,))
+        return None
+
+
+def gif_durations(n, fps):
+    """v1452: n per-frame GIF times in ms on GIF's 10 ms grid, the running sum kept on the true clock 1000/fps."""
+    step_cs = 100.0 / max(float(fps), 0.01)
+    out, prev = [], 0
+    for i in range(1, int(n) + 1):
+        cur = int(round(i * step_cs))
+        out.append(max(1, cur - prev) * 10)
+        prev = cur
+    return out if out else [max(10, int(round(step_cs)) * 10)]
+
+
+def gif_frames(pil_frames, with_alpha):
+    """v1426: RGB / RGBA PIL frames -> ([P frames sharing one palette], note). Exact when the clip holds at most 256
+    colours (255 with alpha -- index 0 is the transparent one); otherwise ONE palette for the whole clip (median cut
+    over every frame, no dithering) and a note that says so. Alpha is cut at 50 %.
+    v1446: above 256 colours every colour of the clip is mapped to its nearest palette colour ONCE and the frames
+    look it up (the same result as the distance per pixel, in seconds instead of minutes)."""
+    import numpy as np
+    from PIL import Image
+    arrs = [np.asarray(f.convert("RGBA" if with_alpha else "RGB")) for f in pil_frames]
+    room = 255 if with_alpha else 256
+    keys = []
+    for a in arrs:
+        rgb = a[..., :3].astype(np.int64)
+        k = (rgb[..., 0] << 16) | (rgb[..., 1] << 8) | rgb[..., 2]
+        if with_alpha:
+            k = k[a[..., 3] >= 128]
+        keys.append(np.unique(k))
+    allk = np.unique(np.concatenate(keys)) if keys else np.zeros(0, np.int64)
+    note = ""
+    if len(allk) <= room:
+        pal = np.stack([(allk >> 16) & 255, (allk >> 8) & 255, allk & 255], -1).astype(np.uint8)
+        exact = True
+    else:
+        step = max(1, len(arrs) // 16)
+        strip = np.concatenate([a[..., :3] for a in arrs[::step]], 0)
+        q = Image.fromarray(np.ascontiguousarray(strip), "RGB").quantize(colors=room, method=Image.Quantize.MEDIANCUT,
+                                                                         dither=Image.Dither.NONE)
+        pal = np.asarray(q.getpalette()[:3 * room], np.uint8).reshape(-1, 3)
+        exact = False
+        note = ("%d colours in the clip -- reduced to %d for GIF (one palette for all frames, no dithering); "
+                "for every colour exact use PNG, WebP or FFV1" % (len(allk), len(pal)))
+    off = 1 if with_alpha else 0
+    flat = np.zeros((256, 3), np.uint8)
+    flat[off:off + len(pal)] = pal
+    pal_bytes = flat.reshape(-1).tolist()
+    pk = (pal[:, 0].astype(np.int64) << 16) | (pal[:, 1].astype(np.int64) << 8) | pal[:, 2]
+    order = np.argsort(pk)
+    near = None
+    if not exact:
+        ak = np.stack([(allk >> 16) & 255, (allk >> 8) & 255, allk & 255], -1).astype(np.int64)
+        pf = pal.astype(np.int64)
+        near = np.empty(len(ak), np.int64)
+        for c0 in range(0, len(ak), 2048):
+            near[c0:c0 + 2048] = ((ak[c0:c0 + 2048, None, :] - pf[None]) ** 2).sum(-1).argmin(-1)
+    out = []
+    for a in arrs:
+        rgb = a[..., :3].astype(np.int64)
+        if exact:
+            k = (rgb[..., 0] << 16) | (rgb[..., 1] << 8) | rgb[..., 2]
+            pos = np.searchsorted(pk[order], k)
+            idx = order[np.clip(pos, 0, len(pk) - 1)]
+        else:
+            # v1446: the nearest palette colour is looked up per COLOUR of the clip (near, built once below), not
+            # worked out per pixel -- per pixel a 1280 x 704 clip pushed 5 GB of distances through every frame
+            # (Frank's run PH_152436: 352 colours, 107 frames, over five minutes and not done).
+            k = (rgb[..., 0] << 16) | (rgb[..., 1] << 8) | rgb[..., 2]
+            idx = near[np.clip(np.searchsorted(allk, k), 0, len(allk) - 1)]
+        idx = (idx + off).astype(np.uint8)
+        if with_alpha:
+            idx[a[..., 3] < 128] = 0
+        im = Image.fromarray(idx, "P")
+        im.putpalette(pal_bytes)
+        out.append(im)
+    return out, note

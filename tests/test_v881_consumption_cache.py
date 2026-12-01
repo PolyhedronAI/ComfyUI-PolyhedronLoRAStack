@@ -124,7 +124,16 @@ for fname, probes, tree in SEATS:
                       if isinstance(n, ast.FunctionDef) and n.name == "IS_CHANGED")
             called = {sub.func.id for sub in ast.walk(ic)
                       if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name)}
-            _need(called & set(probes),
+            # v1451: an IS_CHANGED that is ALWAYS dirty (returns float("nan"), which never equals itself)
+            # re-runs the node on every queue -- a superset of tracking the consumption state. The batch
+            # pipeline source (v1306) is built that way on purpose (the motor of the auto-queue loop); the
+            # guard used to call it a fault.
+            always_dirty = any(isinstance(sub, ast.Return) and isinstance(sub.value, ast.Call)
+                               and isinstance(sub.value.func, ast.Name) and sub.value.func.id == "float"
+                               and sub.value.args and isinstance(sub.value.args[0], ast.Constant)
+                               and str(sub.value.args[0].value).lower() == "nan"
+                               for sub in ast.walk(ic))
+            _need(called & set(probes) or always_dirty,
                   "%s: P1 %s.%s.IS_CHANGED does not consult the consumption "
                   "probe -- then it does not track the thing that changes the "
                   "answer" % (NAME, fname, cls.name))

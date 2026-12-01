@@ -147,7 +147,7 @@ check(rm["cycle_frames"] == 8 and rm["contact_frame"] == 18, "C the old modes na
 # N
 node = C.ULSControlFit
 it = node.INPUT_TYPES()
-check(list(it["optional"]) == ["fps", "mask", "reference"], "N 'reference' the last optional input")
+check(list(it["optional"])[:3] == ["fps", "mask", "reference"], "N 'reference' appended after fps and mask (v1388 appends 'contact')")
 check(node.RETURN_NAMES == ("images", "mask", "frame_count", "width", "height", "seconds", "info", "cycle_frames", "contact_frame")
       and node.RETURN_TYPES[7:] == ("INT", "INT") and len(node.OUTPUT_TOOLTIPS) == 9, "N two outputs appended")
 bl = sorted(glob.glob(os.path.join(ROOT, "WIDGET_ORDER_baseline_v*.txt")))

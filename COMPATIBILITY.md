@@ -62,6 +62,17 @@ modified; the LICENSE file sits next to it, provenance in
 `nodes/vendor/taehv/SOURCE.md`. Used by ⬡ Polyhedron Sampler for the
 "Video · TAE (taeh3)" live preview.
 
+`nodes/ph_animal_pose.py` -- the animal pose chain (YOLOX-L detection, RTMPose-m
+AP-10K keypoints, the 17 lines in their colours) re-written step for step from
+**comfyui_controlnet_aux** (Fannovel16, commit c2655d29, Apache-2.0), so the same
+frame gives the same picture. Licence text in
+`docs/third_party/Fannovel16_comfyui_controlnet_aux_LICENSE_Apache-2.0.txt`,
+the steps and source files in the module's header. No weights are shipped:
+yolox_l.onnx (YOLOX, Megvii, Apache-2.0) and rtmpose-m_ap10k_256.onnx (RTMPose,
+OpenMMLab, Apache-2.0; AP-10K, CC BY 4.0) go into
+`models/ControlNetPreprocessor/animal_pose`. Used by ⬡ Polyhedron Control Map,
+mode "animal pose"; runs in onnxruntime when installed, else in OpenCV.
+
 ## Ideas taken, no code
 
 **⬡ Polyhedron Align** -- the idea of a node align bar comes from

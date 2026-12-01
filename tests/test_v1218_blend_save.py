@@ -148,7 +148,8 @@ try:
 except ValueError as e:
     _need("keypoints" in str(e), "B5 something else on the socket is refused by name")
 opt = list(SV.ULSSave.INPUT_TYPES()["optional"])
-_need(opt[-2:] == ["mask", "keypoints"] and SV.ULSSave.INPUT_TYPES()["optional"]["keypoints"][0] == "POSE_KEYPOINT",
+_need(opt[3:5] == ["mask", "keypoints"] and   # v1397: `skeleton` appended after it
+       SV.ULSSave.INPUT_TYPES()["optional"]["keypoints"][0] == "POSE_KEYPOINT",
       "B5 keypoints: an optional socket after mask")
 
 # ---------------------------------------------------------------- B6

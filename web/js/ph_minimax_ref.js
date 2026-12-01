@@ -1,5 +1,5 @@
 /*
- * ph_minimax_ref.js -- v1016
+ * ph_minimax_ref.js -- v1016, v1418 (a field fed by a wire is greyed)
  *
  * Frontend for Polyhedron MiniMax Reference (ULSMiniMaxReference).
  *
@@ -39,7 +39,7 @@
 import { app } from "../../scripts/app.js";
 import { setHidden, refit, fieldFloor } from "./ph_widget_vis.js";
 
-console.info("[PLS] ph_minimax_ref.js v1016 loaded");
+console.info("[PLS] ph_minimax_ref.js v1418 loaded");
 
 const NODE = "ULSMiniMaxReference";
 export const N_IMAGES = 9;
@@ -134,6 +134,46 @@ function reorder(node) {
     return true;
 }
 
+/* v1418: a text field whose text comes over a WIRE is not used (nodes/ph_minimax_ref.py: the wired
+ * prompt_in / tags_in wins over the field). Frank, 27.11.: an old fox prompt in the field of a cat run read
+ * as live. A node shows what it does: the field turns read-only, its text fades and a watermark in the
+ * field names the socket. Its VALUE is never touched -- unwired again, the field is live as before. */
+export const WIRED_FIELDS = [["prompt", "prompt_in"], ["tags", "tags_in"]];
+export function wiredHint(sock) { return "wired: text comes from " + sock + " -- this field is not used"; }
+function fieldEl(w) {
+    if (!w) return null;
+    return w.inputEl || (w.element && (w.element.tagName === "TEXTAREA" ? w.element
+        : w.element.querySelector && w.element.querySelector("textarea"))) || null;
+}
+function watermark(text) {
+    // a badge, not loose text: on its own dark plate with an amber rim it reads over the faded lines (seen 27.11.)
+    const wpx = Math.round(text.length * 6.4) + 16;
+    const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='" + wpx + "' height='22'>"
+        + "<rect x='0.5' y='0.5' width='" + (wpx - 1) + "' height='21' rx='4' fill='#1b1b1b' stroke='#e0b04a'/>"
+        + "<text x='8' y='15' font-family='sans-serif' font-size='12' fill='#e0b04a'>" + text + "</text></svg>";
+    return "url(\"data:image/svg+xml;utf8," + encodeURIComponent(svg) + "\")";
+}
+export function markWiredFields(node) {
+    for (const [field, sock] of WIRED_FIELDS) {
+        const w = (node && node.widgets || []).find((x) => x && x.name === field);
+        if (!w) continue;
+        const on = wired(node, sock);
+        w._plsWiredBy = on ? sock : null;
+        const el = fieldEl(w);
+        if (!el) continue;
+        el.readOnly = on;
+        if (el.style) {
+            el.style.color = on ? "rgba(150,150,150,0.45)" : "";
+            el.style.cursor = on ? "not-allowed" : "";
+            el.style.backgroundImage = on ? watermark(wiredHint(sock)) : "";
+            el.style.backgroundRepeat = on ? "no-repeat" : "";
+            el.style.backgroundPosition = on ? "right 4px bottom 2px" : "";
+            el.style.paddingBottom = on ? "20px" : "";
+        }
+        el.title = on ? wiredHint(sock) : "";
+    }
+}
+
 export function tidy(node) {
     if (!node || node._plsMrBusy) return;
     node._plsMrBusy = true;
@@ -156,6 +196,7 @@ export function tidy(node) {
             const w = (node.widgets || []).find((x) => x && x.name === "megapixels_" + n);
             if (w) setHidden(w, !wired(node, "image_" + n));
         }
+        markWiredFields(node);                          // v1418
         refit(node);
         if (typeof node.setDirtyCanvas === "function") node.setDirtyCanvas(true, true);
     } finally {

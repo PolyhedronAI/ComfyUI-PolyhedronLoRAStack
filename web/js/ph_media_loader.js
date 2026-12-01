@@ -1838,6 +1838,7 @@ class MediaLoaderUI {
     set state(s) {
         this.node.properties = this.node.properties || {};
         this.node.properties.ph_media_state = s;
+        if (s && s.file) delete this.node.properties.ph_media_vanished;   // v1398: a new pick ends the "gone" note
         this._syncRef();
     }
     // v458: the audio companion is a SECOND selection slot, stored OUTSIDE media_ref
@@ -1879,6 +1880,11 @@ class MediaLoaderUI {
             ref = JSON.stringify(o);
         } else if (audOn) {
             ref = JSON.stringify(audObj({ kind: "audio" }));
+        } else {
+            // v1398: the pick's file vanished from disk -- hand its name on, so the run fails with
+            // "the selected file vanished from disk: <path>" rather than "nothing selected".
+            const g = this.node.properties && this.node.properties.ph_media_vanished;
+            if (g && g.folder && g.file) ref = JSON.stringify({ folder: g.folder, file: g.file, kind: g.kind || "", mtime: 0, vanished: true });
         }
         this._refWidget.value = ref;
     }
@@ -2122,12 +2128,16 @@ class MediaLoaderUI {
                     this._dropNote(`⬆ Copied ${n} file${n > 1 ? "s" : ""} into the ComfyUI input folder · `
                                    + `loaded ${r.names[0]}${n > 1 ? " (the rest are in the grid)" : ""}`,
                                    "#7fb3d1");
+                } else if (r && r.error && r.error !== "no image/video file in the upload") {
+                    // v1449: a real server failure is named, not mistaken for "no media"
+                    this._dropNote("⚠ The copy failed — " + r.error
+                                   + " · files already in the folder are unchanged.", "#e0b060");
                 } else {
                     this._dropNote("⚠ Nothing was copied — the drop held no image, video or audio file.",
                                    "#e0b060");
                 }
             } catch (e) {
-                this._dropNote("⚠ The copy failed — the grid is unchanged.", "#e0b060");
+                this._dropNote("⚠ The copy failed — files already in the folder are unchanged.", "#e0b060");
             } finally {
                 this._busyOff();
             }
@@ -2261,6 +2271,10 @@ class MediaLoaderUI {
         const s = this.state;
         if (s && s.file && this._samePath(s.folder || "", here) && !have.has(s.file)) {
             gone.push(s.file);
+            // v1398: remember WHAT vanished, so the backend can name it (media_ref carries it, see _syncRef)
+            // instead of reporting "nothing selected"; a new pick clears the note.
+            if (this.node && this.node.properties)   // v1399: a lifted copy (or a node mid-teardown) has none
+                this.node.properties.ph_media_vanished = { folder: s.folder || "", file: s.file, kind: s.kind || "" };
             // Keep the folder: the user is still standing there, only the file
             // is gone. Everything derived from the file goes with it.
             this.state = { folder: s.folder, file: "", kind: "", mtime: 0 };
@@ -4230,10 +4244,17 @@ class MediaLoaderUI {
         if (!input) { openFolderPicker("", (p, file) => { this.setFolder(p); pushRecentFolder(p); if (file) this._dropSelect(file); }); return; }
         const fd = new FormData();
         for (const f of fileList) fd.append("files", f, f.name);
+        // v1449: the button path shows the same busy state as a drop and, on a
+        // failure, says so (it used to swallow every error silently).
+        this._busyOn("Uploading\u2026");
         try {
             const r = await api.fetchApi("/uls/media/upload?folder=" + encodeURIComponent(input),
                 { method: "POST", body: fd });
             const d = r && await r.json();
+            if (!(d && d.ok)) {
+                this._dropNote("\u26a0 The upload failed" + (d && d.error ? " \u2014 " + d.error : "")
+                               + " \u00b7 files already in the folder are unchanged.", "#e0b060");
+            }
             if (d && d.ok) {
                 // uploads always land in input/ — switch the view there to show them
                 this.setFolder(input);   // v458: browse there without clearing the selection
@@ -4245,7 +4266,11 @@ class MediaLoaderUI {
                     this.select(fobj);
                 }
             }
-        } catch (e) { /* ignore */ }
+        } catch (e) {
+            this._dropNote("\u26a0 The upload failed \u00b7 files already in the folder are unchanged.", "#e0b060");
+        } finally {
+            this._busyOff();   // v1449: never leave a spinner behind
+        }
     }
 
     async openBrowseModal() {

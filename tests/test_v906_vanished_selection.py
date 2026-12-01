@@ -102,10 +102,10 @@ class Loader {
 const F = (n) => ({ name: n, mtime: 1 });
 const out = [];
 const run = (label, st, files, folder) => {
-  const L = new Loader(Object.assign({ _files: files, _filesFolder: folder }, st));
+  const L = new Loader(Object.assign({ node: { properties: {} }, _files: files, _filesFolder: folder }, st));
   const gone = L._pruneVanished();
   out.push({ label, gone, state: L.state, audioSel: L.audioSel,
-             audioOn: L.audioOn, pendingSplit: L._pendingSplit });
+             audioOn: L.audioOn, pendingSplit: L._pendingSplit, note: L.node.properties.ph_media_vanished || null });
 };
 
 // 1. the file Frank moved: same folder, gone from the listing
@@ -153,6 +153,12 @@ const L7 = new Loader({ _files: null, _filesFolder: "C:\\\\in",
                         state: { folder: "C:\\\\in", file: "a.png" } });
 out.push({ label: "no-listing", gone: L7._pruneVanished(), state: L7.state });
 
+// 8. v1399: a loader without a node (lifted copy, node mid-teardown) still prunes -- the note is skipped, not fatal
+const L8 = new Loader({ _files: [F("b.png")], _filesFolder: "C:\\\\in", audioSel: null, audioOn: false,
+                        _pendingSplit: null, state: { folder: "C:\\\\in", file: "a.png", kind: "image" } });
+let g8 = null; try { g8 = L8._pruneVanished(); } catch (e) { g8 = "threw: " + e.message; }
+out.push({ label: "no-node", gone: g8, state: L8.state });
+
 console.log(JSON.stringify(out));
 """ % (body, same)
 
@@ -174,9 +180,14 @@ check("P1 the folder is kept", r["state"].get("folder") == "C:\\in",
 check("P1 the pending split goes with it", not r["pendingSplit"],
       "a split armed for a file that no longer exists")
 
+# v1399: the pruned pick is remembered on the node (v1398 hands it on in media_ref, so the run can name it)
+check("P1 the vanished pick is noted on the node",
+      r["note"] == {"folder": "C:\\in", "file": "a.png", "kind": "image"}, "got %r" % (r["note"],))
+
 r = res["same-folder-present"]
 check("P2 a present file is left alone", r["gone"] == [] and
       r["state"].get("file") == "b.png", "got %r" % (r,))
+check("P2 nothing is noted when nothing went", r["note"] is None, "got %r" % (r["note"],))
 
 r = res["cross-folder-untouched"]
 check("P3 a selection in ANOTHER folder is NOT dropped",
@@ -199,6 +210,10 @@ check("P5 a cross-folder audio pick SURVIVES",
 r = res["same-folder-messy-path"]
 check("P6 path spelling does not decide it", r["gone"] == ["a.png"],
       "c:/IN/ and C:\\in are the same folder; got %r" % (r["gone"],))
+
+r = res["no-node"]
+check("P7b a loader without a node still prunes (v1399)",
+      r["gone"] == ["a.png"] and not r["state"].get("file"), "got %r" % (r,))
 
 r = res["no-listing"]
 check("P7 no listing yields no verdict",

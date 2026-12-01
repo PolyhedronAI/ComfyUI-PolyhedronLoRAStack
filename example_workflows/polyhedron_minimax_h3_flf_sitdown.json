@@ -8,7 +8,7 @@
    "id": 304,
    "type": "ULSMediaLoader",
    "pos": [
-    3056.9482527465857,
+    3215.0482527465856,
     1790.6489587633023
    ],
    "size": [
@@ -227,7 +227,7 @@
    "id": 307,
    "type": "ULSLoadModel",
    "pos": [
-    -597.8151003952245,
+    -228.11510039522443,
     2610.7730418604506
    ],
    "size": [
@@ -288,7 +288,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Load Model",
+   "title": "⬡ Load Model",
    "properties": {
     "Node name for S&R": "ULSLoadModel",
     "ue_properties": {
@@ -300,29 +300,29 @@
    "widgets_values": [
     2,
     "default",
-    "minimax_h3_ref2va_pruned_int8_convrot.safetensors \u00b7 19.5 GB",
-    "minimax_h3_fl2va_pruned_int8_convrot.safetensors \u00b7 19.5 GB",
-    "Minimax-h3_Singularity_ref2va_Pruned_v1.3_int8.safetensors \u00b7 19.5 GB",
-    "\u2014 select model \u2014",
-    "\u2014 select model \u2014",
-    "\u2014 select model \u2014"
+    "minimax_h3_ref2va_pruned_int8_convrot.safetensors · 19.5 GB",
+    "minimax_h3_fl2va_pruned_int8_convrot.safetensors · 19.5 GB",
+    "Minimax-h3_Singularity_ref2va_Pruned_v1.3_int8.safetensors · 19.5 GB",
+    "— select model —",
+    "— select model —",
+    "— select model —"
    ],
    "widgets_values_named": {
     "select": 2,
     "weight_dtype": "default",
-    "model_1": "minimax_h3_ref2va_pruned_int8_convrot.safetensors \u00b7 19.5 GB",
-    "model_2": "minimax_h3_fl2va_pruned_int8_convrot.safetensors \u00b7 19.5 GB",
-    "model_3": "Minimax-h3_Singularity_ref2va_Pruned_v1.3_int8.safetensors \u00b7 19.5 GB",
-    "model_4": "\u2014 select model \u2014",
-    "model_5": "\u2014 select model \u2014",
-    "model_6": "\u2014 select model \u2014"
+    "model_1": "minimax_h3_ref2va_pruned_int8_convrot.safetensors · 19.5 GB",
+    "model_2": "minimax_h3_fl2va_pruned_int8_convrot.safetensors · 19.5 GB",
+    "model_3": "Minimax-h3_Singularity_ref2va_Pruned_v1.3_int8.safetensors · 19.5 GB",
+    "model_4": "— select model —",
+    "model_5": "— select model —",
+    "model_6": "— select model —"
    }
   },
   {
    "id": 309,
    "type": "ULSVAE",
    "pos": [
-    2267.1759879697993,
+    2917.0108997816064,
     2602.944491050087
    ],
    "size": [
@@ -443,7 +443,7 @@
      ]
     }
    ],
-   "title": "\u2b21 VAE \u00b7 decode",
+   "title": "⬡ VAE · decode",
    "properties": {
     "Node name for S&R": "ULSVAE",
     "ue_properties": {
@@ -477,12 +477,12 @@
    "id": 310,
    "type": "ULSSave",
    "pos": [
-    2989.435724045098,
+    3647.070635856905,
     2602.066813625212
    ],
    "size": [
     440,
-    690
+    734
    ],
    "flags": {},
    "order": 62,
@@ -583,7 +583,7 @@
      ]
     }
    ],
-   "title": "\u2b21 Save",
+   "title": "⬡ Save",
    "properties": {
     "Node name for S&R": "ULSSave",
     "ue_properties": {
@@ -629,7 +629,7 @@
    "id": 311,
    "type": "ULSMediaLoader",
    "pos": [
-    -1013.5438390920291,
+    -650.0438390920291,
     2615.169844196869
    ],
    "size": [
@@ -813,7 +813,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Media Loader \u00b7 A first frame (image_1)",
+   "title": "⬡ Media Loader · A first frame (image_1)",
    "properties": {
     "Node name for S&R": "ULSMediaLoader",
     "ue_properties": {
@@ -850,7 +850,7 @@
    "id": 312,
    "type": "ULSCLIPTextEncode",
    "pos": [
-    913.3661784888731,
+    1573.7010903006799,
     2615.5481995685714
    ],
    "size": [
@@ -1052,7 +1052,7 @@
    "id": 313,
    "type": "ULSLoadCLIP",
    "pos": [
-    -597.8151003952245,
+    -228.11510039522443,
     2938.7730418604506
    ],
    "size": [
@@ -1112,7 +1112,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Load CLIP",
+   "title": "⬡ Load CLIP",
    "properties": {
     "Node name for S&R": "ULSLoadCLIP",
     "ue_properties": {
@@ -1122,21 +1122,21 @@
     }
    },
    "widgets_values": [
-    "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors \u00b7 14.6 GB",
+    "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors · 14.6 GB",
     "minimax",
     "default",
-    "\u2014 none \u2014",
-    "\u2014 none \u2014",
-    "\u2014 none \u2014",
+    "— none —",
+    "— none —",
+    "— none —",
     "default"
    ],
    "widgets_values_named": {
-    "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors \u00b7 14.6 GB",
+    "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors · 14.6 GB",
     "type": "minimax",
     "device": "default",
-    "clip_name_2": "\u2014 none \u2014",
-    "clip_name_3": "\u2014 none \u2014",
-    "clip_name_4": "\u2014 none \u2014",
+    "clip_name_2": "— none —",
+    "clip_name_3": "— none —",
+    "clip_name_4": "— none —",
     "weight_dtype": "default"
    }
   },
@@ -1144,7 +1144,7 @@
    "id": 318,
    "type": "ULSLoadVAE",
    "pos": [
-    -597.8151003952245,
+    -228.11510039522443,
     3174.7730418604506
    ],
    "size": [
@@ -1208,7 +1208,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Load VAE \u00b7 video",
+   "title": "⬡ Load VAE · video",
    "properties": {
     "Node name for S&R": "ULSLoadVAE",
     "ue_properties": {
@@ -1218,11 +1218,11 @@
     }
    },
    "widgets_values": [
-    "minimax_h3_video_vae_fp16.safetensors \u00b7 4.9 GB",
+    "minimax_h3_video_vae_fp16.safetensors · 4.9 GB",
     "auto"
    ],
    "widgets_values_named": {
-    "vae_name": "minimax_h3_video_vae_fp16.safetensors \u00b7 4.9 GB",
+    "vae_name": "minimax_h3_video_vae_fp16.safetensors · 4.9 GB",
     "precision": "auto"
    }
   },
@@ -1230,7 +1230,7 @@
    "id": 319,
    "type": "ULSAnySwitchInv",
    "pos": [
-    4019.0195314349166,
+    4177.119531434917,
     2349.5115152272238
    ],
    "size": [
@@ -1325,7 +1325,7 @@
    "id": 320,
    "type": "ULSAnySwitch",
    "pos": [
-    3731.9013625195375,
+    3890.0013625195375,
     2349.5115152272238
    ],
    "size": [
@@ -1416,7 +1416,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Switch \u00b7 model",
+   "title": "⬡ Switch · model",
    "properties": {
     "Node name for S&R": "ULSAnySwitch",
     "ue_properties": {
@@ -1438,8 +1438,8 @@
    "id": 321,
    "type": "ULSLoadUpscaleModel",
    "pos": [
-    3729.04100117109,
-    2784.5809892381285
+    4127.075912982897,
+    2832.7704741958864
    ],
    "size": [
     330.0666809082031,
@@ -1490,22 +1490,22 @@
     }
    },
    "widgets_values": [
-    "4x_UniversalUpscalerV2-Neutral_115000_swaG.pth \u00b7 64 MB"
+    "4x_UniversalUpscalerV2-Neutral_115000_swaG.pth · 64 MB"
    ],
    "widgets_values_named": {
-    "model_name": "4x_UniversalUpscalerV2-Neutral_115000_swaG.pth \u00b7 64 MB"
+    "model_name": "4x_UniversalUpscalerV2-Neutral_115000_swaG.pth · 64 MB"
    }
   },
   {
    "id": 322,
    "type": "ULSPowerUpscale",
    "pos": [
-    4079.3238825128074,
-    2746.8206308472463
+    4477.358794324615,
+    2795.0101158050043
    ],
    "size": [
     551.4166870117188,
-    690
+    762
    ],
    "flags": {},
    "order": 69,
@@ -1717,7 +1717,7 @@
      "version": "7.8"
     },
     "pls_widgets_canon": 588,
-    "pu_verdict": "Joint refine after pixel: 2 steps from \u03c3 0.50 (8-step curve) \u00b7 audio kept \u00b7 model carries 208 patches \u00b7 pixel model in front of the VAE \u00b7 restore: seedvr2 over 141 frame(s) at 1056x1856 -- 18 chunk(s) of 9 frames (overlap 1 latent), one step each, colour lab; after refine; encode 192.2 s, sample 33.6 s, decode 294.8 s, total 544.4 s",
+    "pu_verdict": "Joint refine after pixel: 2 steps from σ 0.50 (8-step curve) · audio kept · model carries 208 patches · pixel model in front of the VAE · restore: seedvr2 over 141 frame(s) at 1056x1856 -- 18 chunk(s) of 9 frames (overlap 1 latent), one step each, colour lab; after refine; encode 192.2 s, sample 33.6 s, decode 294.8 s, total 544.4 s",
     "pu_path": "joint"
    },
    "widgets_values": [
@@ -1803,7 +1803,7 @@
    "id": 323,
    "type": "ULSSampler",
    "pos": [
-    1807.1604434857763,
+    2450.395355297583,
     2959.5366283646117
    ],
    "size": [
@@ -1971,7 +1971,7 @@
      ]
     }
    ],
-   "title": "\u2b21 Sampler",
+   "title": "⬡ Sampler",
    "properties": {
     "Node name for S&R": "ULSSampler",
     "ue_properties": {
@@ -1995,7 +1995,7 @@
     0,
     10000,
     false,
-    "\u25c8 Video \u00b7 TAE (lighttaew2_1) \u00b7 43 MB",
+    "◈ Video · TAE (lighttaew2_1) · 43 MB",
     0,
     "Continuous",
     "same as high",
@@ -2017,7 +2017,7 @@
     "scheduler_low": 0,
     "sigma_shift": 10000,
     "sigma_shift_low": false,
-    "denoise": "\u25c8 Video \u00b7 TAE (taeh3) \u00b7 22 MB",
+    "denoise": "◈ Video · TAE (taeh3) · 22 MB",
     "add_noise": 0,
     "start_at_step": "Continuous",
     "end_at_step": "same as high",
@@ -2029,8 +2029,8 @@
    "id": 325,
    "type": "ULSMediaInfo",
    "pos": [
-    2989.435724045098,
-    3358.066813625212
+    3647.070635856905,
+    3376.066813625212
    ],
    "size": [
     440,
@@ -2156,7 +2156,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Media Info",
+   "title": "⬡ Media Info",
    "properties": {
     "Node name for S&R": "ULSMediaInfo",
     "ue_properties": {
@@ -2178,7 +2178,7 @@
    "id": 326,
    "type": "ULSLoadVAE",
    "pos": [
-    -597.8151003952245,
+    -228.11510039522443,
     3401.7730418604506
    ],
    "size": [
@@ -2238,7 +2238,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Load VAE \u00b7 audio",
+   "title": "⬡ Load VAE · audio",
    "properties": {
     "Node name for S&R": "ULSLoadVAE",
     "ue_properties": {
@@ -2248,11 +2248,11 @@
     }
    },
    "widgets_values": [
-    "minimax_h3_audio_vae_fp32.safetensors \u00b7 577 MB",
+    "minimax_h3_audio_vae_fp32.safetensors · 577 MB",
     "auto"
    ],
    "widgets_values_named": {
-    "vae_name": "minimax_h3_audio_vae_fp32.safetensors \u00b7 577 MB",
+    "vae_name": "minimax_h3_audio_vae_fp32.safetensors · 577 MB",
     "precision": "auto"
    }
   },
@@ -2260,7 +2260,7 @@
    "id": 328,
    "type": "ULSAnySwitchInv",
    "pos": [
-    4330.977130791613,
+    4489.077130791613,
     2349.5115152272238
    ],
    "size": [
@@ -2355,7 +2355,7 @@
    "id": 329,
    "type": "ULSAccelerator",
    "pos": [
-    107.28174778728773,
+    792.8166595990946,
     2604.816058171771
    ],
    "size": [
@@ -2463,8 +2463,8 @@
    "id": 330,
    "type": "ULSLoadUpscaleModel",
    "pos": [
-    3729.04100117109,
-    2960.5809892381285
+    4127.075912982897,
+    3008.7704741958864
    ],
    "size": [
     330.0666809082031,
@@ -2515,22 +2515,22 @@
     }
    },
    "widgets_values": [
-    "4x_NMKD-Siax_200k.pth \u00b7 64 MB"
+    "4x_NMKD-Siax_200k.pth · 64 MB"
    ],
    "widgets_values_named": {
-    "model_name": "4x_NMKD-Siax_200k.pth \u00b7 64 MB"
+    "model_name": "4x_NMKD-Siax_200k.pth · 64 MB"
    }
   },
   {
    "id": 331,
    "type": "ULSSave",
    "pos": [
-    4655.154821410931,
+    4820.154821410931,
     1960.9894849577581
    ],
    "size": [
     300,
-    690
+    734
    ],
    "flags": {},
    "order": 68,
@@ -2674,12 +2674,12 @@
    "id": 332,
    "type": "ULSSave",
    "pos": [
-    4673.561475240023,
-    2800.959867387433
+    5071.59638705183,
+    2849.149352345191
    ],
    "size": [
     300,
-    690
+    734
    ],
    "flags": {},
    "order": 72,
@@ -2823,7 +2823,7 @@
    "id": 333,
    "type": "ULSMediaLoader",
    "pos": [
-    -1433.543839092029,
+    -1070.043839092029,
     2615.169844196869
    ],
    "size": [
@@ -3007,7 +3007,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Media Loader \u00b7 B last frame (image_2)",
+   "title": "⬡ Media Loader · B last frame (image_2)",
    "properties": {
     "Node name for S&R": "ULSMediaLoader",
     "ue_properties": {
@@ -3044,7 +3044,7 @@
    "id": 335,
    "type": "ULSEmptyLatent",
    "pos": [
-    -598.6838017366642,
+    -228.9838017366642,
     3628.7730418604506
    ],
    "size": [
@@ -3273,12 +3273,12 @@
    "id": 336,
    "type": "ULSSave",
    "pos": [
-    5000.054429159789,
-    2800.959867387433
+    5398.089340971595,
+    2849.149352345191
    ],
    "size": [
     300,
-    690
+    734
    ],
    "flags": {},
    "order": 71,
@@ -3422,7 +3422,7 @@
    "id": 337,
    "type": "ULSInterpolate",
    "pos": [
-    4999.276908392126,
+    5160.976908392126,
     1305.1978704985038
    ],
    "size": [
@@ -3575,7 +3575,7 @@
     }
    },
    "widgets_values": [
-    "\u25c8 rife426.pth \u00b7 23 MB",
+    "◈ rife426.pth · 23 MB",
     "multiplier",
     2,
     24,
@@ -3589,7 +3589,7 @@
     "keep"
    ],
    "widgets_values_named": {
-    "ckpt_name": "\u25c8 rife426.pth \u00b7 23 MB",
+    "ckpt_name": "◈ rife426.pth · 23 MB",
     "rate_mode": "multiplier",
     "multiplier": 2,
     "source_fps": 24,
@@ -3607,12 +3607,12 @@
    "id": 338,
    "type": "ULSSave",
    "pos": [
-    4998.526908392126,
+    5160.226908392126,
     1869.1978704985038
    ],
    "size": [
     300,
-    690
+    686
    ],
    "flags": {},
    "order": 75,
@@ -3779,7 +3779,7 @@
    "id": 339,
    "type": "UltimateLoraStack",
    "pos": [
-    111.19200209588433,
+    796.7269139076911,
     3024.816058171771
    ],
    "size": [
@@ -3897,7 +3897,7 @@
      ]
     }
    ],
-   "title": "\u2b21 Polyhedron LoRA Stack HIGH",
+   "title": "⬡ Polyhedron LoRA Stack HIGH",
    "properties": {
     "Node name for S&R": "UltimateLoraStack",
     "ue_properties": {
@@ -3921,7 +3921,7 @@
    "id": 346,
    "type": "ULSNote",
    "pos": [
-    4055.3656406151263,
+    4213.465640615126,
     2104.5115152272238
    ],
    "size": [
@@ -3957,7 +3957,7 @@
    "id": 347,
    "type": "ULSNote",
    "pos": [
-    3749.1456511712386,
+    3907.2456511712385,
     2104.5115152272238
    ],
    "size": [
@@ -3993,7 +3993,7 @@
    "id": 348,
    "type": "ULSNote",
    "pos": [
-    4357.7898820574965,
+    4515.889882057496,
     2104.5115152272238
    ],
    "size": [
@@ -4029,8 +4029,8 @@
    "id": 350,
    "type": "ULSNote",
    "pos": [
-    118.24268255782795,
-    4509.7940527224255
+    792.8775943696347,
+    4567.7940527224255
    ],
    "size": [
     336.2833251953125,
@@ -4065,7 +4065,7 @@
    "id": 351,
    "type": "ULSNote",
    "pos": [
-    486.35049754184746,
+    1169.0854093536543,
     4400.113574129991
    ],
    "size": [
@@ -4101,12 +4101,12 @@
    "id": 352,
    "type": "ULSAttention",
    "pos": [
-    140.3885945138735,
+    815.0235063256803,
     4109.7940527224255
    ],
    "size": [
     281.6166687011719,
-    330
+    418
    ],
    "flags": {},
    "order": 38,
@@ -4430,7 +4430,7 @@
      ]
     }
    ],
-   "title": "\u2b21 Polyhedron LoRA Inspector HIGH",
+   "title": "⬡ Polyhedron LoRA Inspector HIGH",
    "properties": {
     "Node name for S&R": "ULSInspector",
     "ue_properties": {
@@ -4539,11 +4539,11 @@
    },
    "widgets_values": [
     "",
-    "Minimax_h3_ref2v: for Image to Video (4 steps)\nMinimax_h3_fl2v_turbo: for Text to Video (8 steps // 4 steps)\n\n\ud83d\udec8 I use all of it simultaneously with 8 Steps. Seems to be ok. :)"
+    "Minimax_h3_ref2v: for Image to Video (4 steps)\nMinimax_h3_fl2v_turbo: for Text to Video (8 steps // 4 steps)\n\n🛈 I use all of it simultaneously with 8 Steps. Seems to be ok. :)"
    ],
    "widgets_values_named": {
     "title": "",
-    "text": "Minimax_h3_ref2v: for Image to Video (4 steps)\nMinimax_h3_fl2v_turbo: for Text to Video (8 steps // 4 steps)\n\n\ud83d\udec8 I use all of it simultaneously with 8 Steps. Seems to be ok. :)"
+    "text": "Minimax_h3_ref2v: for Image to Video (4 steps)\nMinimax_h3_fl2v_turbo: for Text to Video (8 steps // 4 steps)\n\n🛈 I use all of it simultaneously with 8 Steps. Seems to be ok. :)"
    },
    "color": "#232",
    "bgcolor": "#353"
@@ -4552,12 +4552,12 @@
    "id": 378,
    "type": "ULSFilter",
    "pos": [
-    2680.9679242686175,
+    3337.0028360804245,
     2601.850957503834
    ],
    "size": [
     270,
-    750
+    958
    ],
    "flags": {},
    "order": 58,
@@ -4680,7 +4680,7 @@
    "id": 380,
    "type": "ULSSigmaList",
    "pos": [
-    1806.9131006433754,
+    2450.148012455182,
     2608.508825422889
    ],
    "size": [
@@ -4881,7 +4881,7 @@
    ],
    "size": [
     731,
-    127
+    137
    ],
    "flags": {},
    "order": 47,
@@ -4985,7 +4985,7 @@
      "version": "7.8"
     },
     "ph_show_text_widened": true,
-    "ph_show_text": "\u2b21 Polyhedron LoRA Inspector\n  (no lora_info \u2014 connect uls_config_out from Stack v119+)"
+    "ph_show_text": "⬡ Polyhedron LoRA Inspector\n  (no lora_info — connect uls_config_out from Stack v119+)"
    },
    "widgets_values": [],
    "widgets_values_named": {}
@@ -5044,7 +5044,7 @@
      "version": "7.8"
     },
     "ph_show_text_widened": true,
-    "ph_show_text": ">>> \u26a0 OVER YOUR BUDGET \u2014 see details below <<<\n\u2550\u2550\u2550 Polyhedron Token Counter \u2550\u2550\u2550\n  Your budget : 512 tokens  (self-set, not the encoder's cap)\n  Warn at     : 460 tokens (90%)\n  Method      : qwen3vl_32b \u2014 the live encoder (exact)\n  Encoder     : qwen3vl_32b \u00b7 no cap (never truncates)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  POSITIVE    :  606 / 512  (118.4%)  \u2717 OVER by 94\n                [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2593\u2593\u2593\u2593\u2593\u2593]\n                434 words \u2192 1.40 tokens/word\n\n  NEGATIVE    :  107 / 512  ( 20.9%)  \u2713 ok\n                [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591]\n                63 words \u2192 1.70 tokens/word\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  MiniMax H3 \u2014 position axis\n    Nothing is truncated here: this encoder has no cap.\n    Wire `latent` to see how far the prompt pushes\n    the clip along the shared time axis.\n    \u26a0 over 512 tokens \u2014 not a cap, but the span\n      LoRAs are trained within (ai-toolkit default).\n\n    block map: wire the RAW prompt text (with its\n    // heads) to see where the tokens actually go.\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u26a0 OVER YOUR BUDGET by 94 token(s).\n    This encoder has NO cap \u2014 nothing is truncated, so this is\n    your own guide rail talking, not a failure. Long prompts\n    still cost attention and tend to dilute the subject.\n    Where 512 is REAL: kijai's WanVideoWrapper has a fixed\n      512-wide buffer \u2192 'RuntimeError: Trying to create tensor\n      with negative dimension'. On that path, stay under it.\n    \u2022 Shorten the prompt \u2014 drop redundant tags and remove any\n      (word:1.x) weight syntax: WAN/UMT5 ignores the weighting,\n      and so does MiniMax H3, but both still spend tokens on the\n      digits and parentheses (measured: 8 words \u2192 35 tokens).\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    "ph_show_text": ">>> ⚠ OVER YOUR BUDGET — see details below <<<\n═══ Polyhedron Token Counter ═══\n  Your budget : 512 tokens  (self-set, not the encoder's cap)\n  Warn at     : 460 tokens (90%)\n  Method      : qwen3vl_32b — the live encoder (exact)\n  Encoder     : qwen3vl_32b · no cap (never truncates)\n─────────────────────────────────\n  POSITIVE    :  606 / 512  (118.4%)  ✗ OVER by 94\n                [████████████████████████████████▓▓▓▓▓▓]\n                434 words → 1.40 tokens/word\n\n  NEGATIVE    :  107 / 512  ( 20.9%)  ✓ ok\n                [███████░░░░░░░░░░░░░░░░░░░░░░░░░]\n                63 words → 1.70 tokens/word\n─────────────────────────────────\n  MiniMax H3 — position axis\n    Nothing is truncated here: this encoder has no cap.\n    Wire `latent` to see how far the prompt pushes\n    the clip along the shared time axis.\n    ⚠ over 512 tokens — not a cap, but the span\n      LoRAs are trained within (ai-toolkit default).\n\n    block map: wire the RAW prompt text (with its\n    // heads) to see where the tokens actually go.\n─────────────────────────────────\n  ⚠ OVER YOUR BUDGET by 94 token(s).\n    This encoder has NO cap — nothing is truncated, so this is\n    your own guide rail talking, not a failure. Long prompts\n    still cost attention and tend to dilute the subject.\n    Where 512 is REAL: kijai's WanVideoWrapper has a fixed\n      512-wide buffer → 'RuntimeError: Trying to create tensor\n      with negative dimension'. On that path, stay under it.\n    • Shorten the prompt — drop redundant tags and remove any\n      (word:1.x) weight syntax: WAN/UMT5 ignores the weighting,\n      and so does MiniMax H3, but both still spend tokens on the\n      digits and parentheses (measured: 8 words → 35 tokens).\n─────────────────────────────────"
    },
    "widgets_values": [],
    "widgets_values_named": {}
@@ -5053,7 +5053,7 @@
    "id": 386,
    "type": "ULSFilter",
    "pos": [
-    5328.483231698011,
+    5500.183231698011,
     1402.2888684399513
    ],
    "size": [
@@ -5217,7 +5217,7 @@
    "id": 334,
    "type": "ULSSeed",
    "pos": [
-    -242.77513234952164,
+    437.8349118118068,
     3628.7730418604506
    ],
    "size": [
@@ -5279,7 +5279,7 @@
      ]
     }
    ],
-   "title": "\u2b21 Seed \u00b7 Noise",
+   "title": "⬡ Seed · Noise",
    "properties": {
     "Node name for S&R": "ULSSeed",
     "ue_properties": {
@@ -5309,15 +5309,15 @@
     "preview_width": 64,
     "preview_height": 64,
     "noise_character": 1,
-    "\ud83c\udfb2 Roll": null,
-    "\u21ba Reuse last": null
+    "🎲 Roll": null,
+    "↺ Reuse last": null
    }
   },
   {
    "id": 390,
    "type": "ULSMiniMaxContinue",
    "pos": [
-    1372.0016528718363,
+    2010.1365646836432,
     3438.737792463739
    ],
    "size": [
@@ -5555,7 +5555,7 @@
    "id": 391,
    "type": "ULSMiniMaxAudioLock",
    "pos": [
-    1372.0016528718363,
+    1584.1365646836432,
     4433.7377924637385
    ],
    "size": [
@@ -5679,7 +5679,7 @@
    "id": 392,
    "type": "ULSMediaLoader",
    "pos": [
-    1372.0016528718363,
+    1584.1365646836432,
     4733.7377924637385
    ],
    "size": [
@@ -5906,12 +5906,12 @@
    "id": 394,
    "type": "ULSH3LatentUpscale",
    "pos": [
-    2359.1659390071313,
+    2917.0008508189385,
     3939.2336867679664
    ],
    "size": [
     380,
-    362
+    328
    ],
    "flags": {},
    "order": 57,
@@ -6038,7 +6038,7 @@
    "id": 395,
    "type": "ULSMiniMaxSecondPassHold",
    "pos": [
-    2359.1659390071313,
+    2917.0008508189385,
     4419.233686767967
    ],
    "size": [
@@ -6183,7 +6183,7 @@
    "id": 396,
    "type": "ULSSampler",
    "pos": [
-    2779.1659390071313,
+    3337.0008508189385,
     3939.2336867679664
    ],
    "size": [
@@ -6393,7 +6393,7 @@
     0,
     10000,
     false,
-    "Still \u00b7 ComfyUI",
+    "Still · ComfyUI",
     0,
     "Continuous",
     "same as high",
@@ -6415,7 +6415,7 @@
     "scheduler_low": 0,
     "sigma_shift": 10000,
     "sigma_shift_low": false,
-    "denoise": "Still \u00b7 ComfyUI",
+    "denoise": "Still · ComfyUI",
     "add_noise": 0,
     "start_at_step": "Continuous",
     "end_at_step": "same as high",
@@ -6682,7 +6682,7 @@
      ]
     }
    ],
-   "title": "\u2b21 Cine Timeline \u00b7 flf_sitdown",
+   "title": "⬡ Cine Timeline · flf_sitdown",
    "properties": {
     "Node name for S&R": "ULSCineTimeline",
     "ue_properties": {
@@ -6709,12 +6709,12 @@
    "id": 398,
    "type": "ULSMiniMaxKeyframes",
    "pos": [
-    1372.0016528718363,
+    2010.1365646836432,
     2601.737792463739
    ],
    "size": [
     400,
-    382
+    422
    ],
    "flags": {},
    "order": 42,
@@ -6865,7 +6865,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 MiniMax Keyframes \u00b7 first + last frame",
+   "title": "⬡ MiniMax Keyframes · first + last frame",
    "properties": {
     "Node name for S&R": "ULSMiniMaxKeyframes",
     "ue_properties": {
@@ -6893,7 +6893,7 @@
    "id": 399,
    "type": "ULSNote",
    "pos": [
-    1372.0016528718363,
+    2010.1365646836432,
     3888.737792463739
    ],
    "size": [
@@ -6929,7 +6929,7 @@
    "id": 400,
    "type": "ULSNote",
    "pos": [
-    1372.0016528718363,
+    1584.1365646836432,
     4233.7377924637385
    ],
    "size": [
@@ -6965,7 +6965,7 @@
    "id": 401,
    "type": "ULSNote",
    "pos": [
-    2359.1659390071313,
+    2917.0008508189385,
     3739.2336867679664
    ],
    "size": [
@@ -7002,11 +7002,11 @@
    "type": "ULSTransitionCheck",
    "pos": [
     2370,
-    1870
+    1891
    ],
    "size": [
-    306.5000061035156,
-    130
+    307.663671875,
+    298
    ],
    "flags": {},
    "order": 60,
@@ -7052,7 +7052,7 @@
      ]
     }
    ],
-   "title": "\u2b21 Transition Check \u00b7 motion or dissolve?",
+   "title": "⬡ Transition Check · motion or dissolve?",
    "properties": {
     "Node name for S&R": "ULSTransitionCheck",
     "ue_properties": {
@@ -7075,7 +7075,7 @@
    "type": "ULSShowText",
    "pos": [
     2370,
-    2200
+    2229
    ],
    "size": [
     560,
@@ -7115,8 +7115,8 @@
    "id": 404,
    "type": "PreviewImage",
    "pos": [
-    2690,
-    1870
+    2940,
+    1891
    ],
    "size": [
     240,
@@ -7340,7 +7340,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Media Loader \u00b7 pose video",
+   "title": "⬡ Media Loader · pose video",
    "properties": {
     "Node name for S&R": "ULSMediaLoader",
     "ue_properties": {
@@ -7378,12 +7378,12 @@
    "id": 406,
    "type": "ULSControlFit",
    "pos": [
-    -2330,
+    -1925,
     2615
    ],
    "size": [
     400,
-    470
+    482
    ],
    "flags": {},
    "order": 30,
@@ -7448,7 +7448,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Control Fit \u00b7 to the clip",
+   "title": "⬡ Control Fit · to the clip",
    "properties": {
     "Node name for S&R": "ULSControlFit",
     "ue_properties": {
@@ -7503,8 +7503,8 @@
    "id": 407,
    "type": "ULSControlMap",
    "pos": [
-    -2330,
-    3130
+    -1925,
+    3137
    ],
    "size": [
     400,
@@ -7549,7 +7549,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Control Map \u00b7 pose",
+   "title": "⬡ Control Map · pose",
    "properties": {
     "Node name for S&R": "ULSControlMap",
     "ue_properties": {
@@ -7571,7 +7571,7 @@
    },
    "widgets_values": [
     "pose (SDPose)",
-    "sdpose_wholebody_fp16.safetensors \u00b7 1.8 GB",
+    "sdpose_wholebody_fp16.safetensors · 1.8 GB",
     "(none)",
     true,
     false,
@@ -7583,7 +7583,7 @@
    ],
    "widgets_values_named": {
     "mode": "pose (SDPose)",
-    "pose_model": "sdpose_wholebody_fp16.safetensors \u00b7 1.8 GB",
+    "pose_model": "sdpose_wholebody_fp16.safetensors · 1.8 GB",
     "depth_model": "(none)",
     "draw_hands": true,
     "draw_face": false,
@@ -7602,7 +7602,7 @@
     4880
    ],
    "size": [
-    356.6333374023437,
+    358.058203125,
     300
    ],
    "flags": {},
@@ -7658,7 +7658,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Apply Control \u00b7 blended control 0.9 until 60 %",
+   "title": "⬡ Apply Control · blended control 0.9 until 60 %",
    "properties": {
     "Node name for S&R": "ULSApplyControl",
     "ue_properties": {
@@ -7674,14 +7674,14 @@
     }
    },
    "widgets_values": [
-    "minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors \u00b7 4.2 GB",
+    "minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors · 4.2 GB",
     0.9,
     0,
     0.6,
     -1
    ],
    "widgets_values_named": {
-    "control_model": "minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors \u00b7 4.2 GB",
+    "control_model": "minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors · 4.2 GB",
     "strength": 0.9,
     "start": 0,
     "end": 0.6,
@@ -7693,11 +7693,11 @@
    "type": "ULSSave",
    "pos": [
     -2735,
-    4340
+    4361
    ],
    "size": [
     440,
-    690
+    734
    ],
    "flags": {},
    "order": 43,
@@ -7796,7 +7796,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Save \u00b7 pose frames (template)",
+   "title": "⬡ Save · pose frames (template)",
    "properties": {
     "Node name for S&R": "ULSSave",
     "ue_properties": {
@@ -7920,7 +7920,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Control Map \u00b7 depth",
+   "title": "⬡ Control Map · depth",
    "properties": {
     "Node name for S&R": "ULSControlMap",
     "ue_properties": {
@@ -7942,8 +7942,8 @@
    },
    "widgets_values": [
     "depth (Depth Anything 3)",
-    "sdpose_wholebody_fp16.safetensors \u00b7 1.8 GB",
-    "depth_anything_3_mono_large.safetensors \u00b7 1.2 GB \u00b7 not installed",
+    "sdpose_wholebody_fp16.safetensors · 1.8 GB",
+    "depth_anything_3_mono_large.safetensors · 1.2 GB · not installed",
     true,
     false,
     4,
@@ -7954,8 +7954,8 @@
    ],
    "widgets_values_named": {
     "mode": "depth (Depth Anything 3)",
-    "pose_model": "sdpose_wholebody_fp16.safetensors \u00b7 1.8 GB",
-    "depth_model": "depth_anything_3_mono_large.safetensors \u00b7 1.2 GB \u00b7 not installed",
+    "pose_model": "sdpose_wholebody_fp16.safetensors · 1.8 GB",
+    "depth_model": "depth_anything_3_mono_large.safetensors · 1.2 GB · not installed",
     "draw_hands": true,
     "draw_face": false,
     "stick_width": 4,
@@ -7974,7 +7974,7 @@
    ],
    "size": [
     440,
-    690
+    734
    ],
    "flags": {},
    "order": 44,
@@ -8073,7 +8073,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Save \u00b7 depth frames (template)",
+   "title": "⬡ Save · depth frames (template)",
    "properties": {
     "Node name for S&R": "ULSSave",
     "ue_properties": {
@@ -8124,7 +8124,7 @@
    ],
    "size": [
     400,
-    840
+    806
    ],
    "flags": {},
    "order": 37,
@@ -8163,7 +8163,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Control Map \u00b7 canny",
+   "title": "⬡ Control Map · canny",
    "properties": {
     "Node name for S&R": "ULSControlMap",
     "ue_properties": {
@@ -8185,7 +8185,7 @@
    },
    "widgets_values": [
     "canny",
-    "sdpose_wholebody_fp16.safetensors \u00b7 1.8 GB",
+    "sdpose_wholebody_fp16.safetensors · 1.8 GB",
     "(none)",
     true,
     false,
@@ -8197,7 +8197,7 @@
    ],
    "widgets_values_named": {
     "mode": "canny",
-    "pose_model": "sdpose_wholebody_fp16.safetensors \u00b7 1.8 GB",
+    "pose_model": "sdpose_wholebody_fp16.safetensors · 1.8 GB",
     "depth_model": "(none)",
     "draw_hands": true,
     "draw_face": false,
@@ -8217,7 +8217,7 @@
    ],
    "size": [
     440,
-    690
+    734
    ],
    "flags": {},
    "order": 45,
@@ -8316,7 +8316,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Save \u00b7 canny frames (template)",
+   "title": "⬡ Save · canny frames (template)",
    "properties": {
     "Node name for S&R": "ULSSave",
     "ue_properties": {
@@ -8363,7 +8363,7 @@
    "type": "ULSBlend",
    "pos": [
     -3205,
-    4330
+    4356
    ],
    "size": [
     420,
@@ -8412,7 +8412,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Blend \u00b7 depth + pose (over) + canny (difference)",
+   "title": "⬡ Blend · depth + pose (over) + canny (difference)",
    "properties": {
     "Node name for S&R": "ULSBlend",
     "ue_properties": {
@@ -8459,11 +8459,11 @@
    "type": "ULSSave",
    "pos": [
     -3205,
-    5010
+    5036
    ],
    "size": [
     440,
-    690
+    734
    ],
    "flags": {},
    "order": 51,
@@ -8562,7 +8562,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Save \u00b7 blended control (template)",
+   "title": "⬡ Save · blended control (template)",
    "properties": {
     "Node name for S&R": "ULSSave",
     "ue_properties": {
@@ -8793,7 +8793,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Media Loader \u00b7 saved control video",
+   "title": "⬡ Media Loader · saved control video",
    "properties": {
     "Node name for S&R": "ULSMediaLoader",
     "ue_properties": {
@@ -8836,7 +8836,7 @@
    ],
    "size": [
     400,
-    470
+    482
    ],
    "flags": {},
    "order": 31,
@@ -8899,7 +8899,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Control Fit \u00b7 saved control",
+   "title": "⬡ Control Fit · saved control",
    "properties": {
     "Node name for S&R": "ULSControlFit",
     "ue_properties": {
@@ -8959,7 +8959,7 @@
    ],
    "size": [
     350,
-    266
+    254
    ],
    "flags": {},
    "order": 54,
@@ -9014,7 +9014,7 @@
      "links": []
     }
    ],
-   "title": "\u2b21 Apply Control \u00b7 saved control 0.8 until 60 %",
+   "title": "⬡ Apply Control · saved control 0.8 until 60 %",
    "properties": {
     "Node name for S&R": "ULSApplyControl",
     "ue_properties": {
@@ -9030,14 +9030,14 @@
     }
    },
    "widgets_values": [
-    "minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors \u00b7 4.2 GB",
+    "minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors · 4.2 GB",
     0.8,
     0,
     0.6,
     -1
    ],
    "widgets_values_named": {
-    "control_model": "minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors \u00b7 4.2 GB",
+    "control_model": "minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors · 4.2 GB",
     "strength": 0.8,
     "start": 0,
     "end": 0.6,
@@ -9049,7 +9049,7 @@
    "type": "ULSNote",
    "pos": [
     -4705,
-    4110
+    4112
    ],
    "size": [
     440,
@@ -10028,9 +10028,9 @@
  "groups": [
   {
    "id": 52,
-   "title": "\u2463 KEYFRAMES",
+   "title": "④ KEYFRAMES",
    "bounding": [
-    1357,
+    1995.134911811807,
     2521.7,
     430,
     797
@@ -10040,9 +10040,9 @@
   },
   {
    "id": 53,
-   "title": "\u2465 DECODE",
+   "title": "⑥ DECODE",
    "bounding": [
-    2252.2,
+    2902.034911811807,
     2522.9,
     410,
     505
@@ -10052,9 +10052,9 @@
   },
   {
    "id": 54,
-   "title": "\u2462 PROMPT",
+   "title": "③ PROMPT",
    "bounding": [
-    898.4,
+    1558.7349118118068,
     2535.5,
     426.4,
     1451
@@ -10066,7 +10066,7 @@
    "id": 55,
    "title": "SWITCHES",
    "bounding": [
-    3041.9,
+    3200,
     1710.6,
     1595.2,
     791.9
@@ -10076,9 +10076,9 @@
   },
   {
    "id": 56,
-   "title": "\u2466 SAVE",
+   "title": "⑦ SAVE",
    "bounding": [
-    2974.4,
+    3632.034911811807,
     2522.1,
     470,
     1097.1
@@ -10090,10 +10090,10 @@
    "id": 57,
    "title": "NO UPSCALE",
    "bounding": [
-    4640.2,
+    4805.2,
     1881,
     330,
-    765
+    823.9894849577581
    ],
    "color": "#8A8",
    "flags": {}
@@ -10102,7 +10102,7 @@
    "id": 58,
    "title": "INTERPOLATION",
    "bounding": [
-    4983.5,
+    5145.2,
     1225.2,
     330,
     1401.6
@@ -10112,9 +10112,9 @@
   },
   {
    "id": 59,
-   "title": "\u2464 SAMPLING",
+   "title": "⑤ SAMPLING",
    "bounding": [
-    1791.9,
+    2435.134911811807,
     2528.5,
     456.9,
     1240
@@ -10124,11 +10124,11 @@
   },
   {
    "id": 60,
-   "title": "\u2460 MODELS",
+   "title": "① MODELS",
    "bounding": [
-    -613.7,
+    -244,
     2530.8,
-    705.9,
+    1011.8349118118068,
     1759.9
    ],
    "color": "#3f789e",
@@ -10136,9 +10136,9 @@
   },
   {
    "id": 61,
-   "title": "\u2461 PICTURES",
+   "title": "② PICTURES",
    "bounding": [
-    -1868.5,
+    -1505,
     2535.2,
     1251,
     1242.8
@@ -10150,8 +10150,8 @@
    "id": 62,
    "title": "UPSCALE",
    "bounding": [
-    3714,
-    2666.8,
+    4112.0349118118065,
+    2714.989484957758,
     1601,
     2179
    ],
@@ -10162,7 +10162,7 @@
    "id": 63,
    "title": "LORAS",
    "bounding": [
-    92.3,
+    777.8349118118068,
     2524.8,
     770.9,
     741
@@ -10174,7 +10174,7 @@
    "id": 64,
    "title": "ATTENTION",
    "bounding": [
-    103.2,
+    777.8349118118068,
     4029.8,
     366.3,
     756.2
@@ -10186,7 +10186,7 @@
    "id": 65,
    "title": "NO NEGATIVE",
    "bounding": [
-    471.4,
+    1154.134911811807,
     4320.1,
     405,
     513.4
@@ -10222,10 +10222,10 @@
    "id": 68,
    "title": "FILTER",
    "bounding": [
-    2666,
+    3322.034911811807,
     2521.9,
     300,
-    905
+    1047.9509575038337
    ],
    "color": "#3f789e",
    "flags": {}
@@ -10246,7 +10246,7 @@
    "id": 70,
    "title": "FILTER",
    "bounding": [
-    5313.5,
+    5485.2,
     1322.3,
     302.8,
     1164
@@ -10256,7 +10256,7 @@
   },
   {
    "id": 71,
-   "title": "\u24ea TIMELINE",
+   "title": "⓪ TIMELINE",
    "bounding": [
     715.3,
     1122.3,
@@ -10268,9 +10268,9 @@
   },
   {
    "id": 999,
-   "title": "\u2464a GUIDES",
+   "title": "⑤a GUIDES",
    "bounding": [
-    1357,
+    1995.134911811807,
     3358.7,
     430,
     755
@@ -10280,9 +10280,9 @@
   },
   {
    "id": 1000,
-   "title": "\u2464b AUDIO LOCK",
+   "title": "⑤b AUDIO LOCK",
    "bounding": [
-    1357,
+    1569.134911811807,
     4153.7,
     430,
     1455
@@ -10292,9 +10292,9 @@
   },
   {
    "id": 1002,
-   "title": "\u2464c SECOND PASS",
+   "title": "⑤c SECOND PASS",
    "bounding": [
-    2344.2,
+    2902.034911811807,
     3659.2,
     880,
     1295
@@ -10304,95 +10304,95 @@
   },
   {
    "id": 24,
-   "title": "\u2467 TRANSITION CHECK",
+   "title": "⑧ TRANSITION CHECK",
    "bounding": [
     2355,
     1825,
-    590,
-    650
+    835,
+    674
    ],
    "color": "#3f789e",
    "flags": {}
   },
   {
    "id": 25,
-   "title": "\u2461a POSE VIDEO",
+   "title": "②a POSE VIDEO",
    "bounding": [
     -2750,
     2535,
-    830,
-    1455
+    1235,
+    1745
    ],
    "color": "#3f789e",
    "flags": {}
   },
   {
    "id": 26,
-   "title": "\u2461b POSE FRAMES SAVED",
+   "title": "②b POSE FRAMES SAVED",
    "bounding": [
     -2750,
     4295,
     470,
-    760
+    810
    ],
    "color": "#3f789e",
    "flags": {}
   },
   {
    "id": 27,
-   "title": "\u2461c DEPTH",
+   "title": "②c DEPTH",
    "bounding": [
     -3220,
     2535,
     470,
-    1715
+    1739
    ],
    "color": "#3f789e",
    "flags": {}
   },
   {
    "id": 28,
-   "title": "\u2461d CANNY",
+   "title": "②d CANNY",
    "bounding": [
     -4220,
     2535,
     470,
-    1715
+    1739
    ],
    "color": "#3f789e",
    "flags": {}
   },
   {
    "id": 29,
-   "title": "\u2461e BLEND -> ONE CONTROL",
+   "title": "②e BLEND -> ONE CONTROL",
    "bounding": [
     -3220,
     4290,
     470,
-    1430
+    1490
    ],
    "color": "#3f789e",
    "flags": {}
   },
   {
    "id": 30,
-   "title": "\u2461f REUSE A SAVED CONTROL (bypassed)",
+   "title": "②f REUSE A SAVED CONTROL (bypassed)",
    "bounding": [
     -4720,
     2535,
     480,
-    1560
+    1917
    ],
    "color": "#3f789e",
    "flags": {}
   },
   {
    "id": 31,
-   "title": "\u2464d CONTROL (blended + reuse)",
+   "title": "⑤d CONTROL (blended + reuse)",
    "bounding": [
     95,
     4800,
-    372,
+    383.058203125,
     750
    ],
    "color": "#3f789e",
