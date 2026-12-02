@@ -4388,6 +4388,29 @@ class MediaLoaderUI {
     }
     hidePop() { if (this._pop) { this._pop.remove(); this._pop = null; } }
 
+    // v1462 (Frank 02.12.: "Bilder werden nicht ausgewaehlt"): the selection lives in node.properties
+    // (ph_media_state / ph_media_browse); media_ref is only its mirror, rewritten from them by _syncRef. A
+    // workflow that names its file in media_ref alone (made by a script, the API, another tool) lost the pick on
+    // load: _syncRef emptied media_ref and the grid fell back to input. Now an empty selection adopts media_ref's
+    // folder + file (the browsed folder goes there too) before the mirror is written back.
+    _adoptRef() {
+        const p = (this.node.properties = this.node.properties || {});
+        const s = p.ph_media_state;
+        if (s && s.file) return false;
+        const raw = this._refWidget ? this._refWidget.value : "";
+        if (!raw || typeof raw !== "string") return false;
+        let r = null;
+        try { r = JSON.parse(raw); } catch (e) { return false; }
+        if (!r || typeof r !== "object" || r.vanished || !r.folder || !r.file) return false;
+        const ext = String(r.file).split(".").pop().toLowerCase();
+        const kind = r.kind || (["mp4", "mov", "webm", "mkv", "avi", "gif", "m4v"].includes(ext) ? "video" : "image");
+        const st = { folder: String(r.folder), file: String(r.file), kind, mtime: +r.mtime || 0 };
+        if (+r.vtrimStart || +r.vtrimEnd) { st.trimStart = +r.vtrimStart || 0; st.trimEnd = +r.vtrimEnd || 0; }   // a video's trim
+        p.ph_media_state = st;
+        p.ph_media_browse = st.folder;   // the workflow's pick wins over the input folder a fresh node opened at
+        return true;
+    }
+
     restore() {
         // called on workflow load: migrate any v457 audio-only pick, re-arm media_ref,
         // sync the toggles, and refresh the grid at the BROWSED folder (v458: decoupled
@@ -4404,6 +4427,7 @@ class MediaLoaderUI {
                          this._cfgWidget ? this._cfgWidget.value : "(no widget)");
         } catch (e) { /* ignore */ }
         this._migrateAudioState();
+        this._adoptRef();         // v1462: a workflow that carries only media_ref (written by a script) keeps its pick
         this._syncRef();
         this._applyViewClass();   // v624: re-apply the persisted Solo-Selection mode (node size comes from the workflow itself)
         this.renderPath();
