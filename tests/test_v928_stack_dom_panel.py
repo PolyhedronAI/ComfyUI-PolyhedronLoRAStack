@@ -202,8 +202,10 @@ def main():
     check("charAt(0).toUpperCase()" in dom,
           "the badge falls back to the file's initial (the M/P in the "
           "classic node), same rule as the painted view")
-    check(calls(dom, "openPreviewOverlay"),
-          "the badge opens the SHARED preview overlay")
+    # AMENDED v1453 (GitHub issue #7): the badge opens the SHARED card of the painted
+    # badge -- preview + trigger editor + group -- not the bare preview
+    check(calls(dom, "openGroupPreviewOverlay"),
+          "the badge opens the SHARED preview card (trigger editor included)")
     check("Weight / CLIP Strength" in dom,
           "the weight column is captioned like the benchmark")
 

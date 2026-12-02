@@ -48,7 +48,7 @@
 import { registerVueView } from "./uls_vue_views.js";
 import {
     openLoraSelect, showWeightInput, newRow, loadLoraList, getLoraList,
-    applyNorm, applyNext, showGroupModePopup, openPreviewOverlay,
+    applyNorm, applyNext, showGroupModePopup, openGroupPreviewOverlay,
     // v981: the ONE writer for the group popup's choices (was: thrown away)
     groupPopupHandlers,
     // v937: parity with the painted view -- CALLED, never rebuilt
@@ -246,9 +246,22 @@ function render(node, root) {
             : "";
         badge.textContent = fileName ? fileName.charAt(0).toUpperCase() : "\u00b7";
         badge.style.color = gc;           // v949: initial in the group colour, as painted
-        badge.title = fileName ? "Preview / group overlay" : "";
+        badge.title = fileName ? "Preview, trigger words (edit + Save triggers), group" : "";
+        // v411 (GitHub issue #7): the SAME card as the painted badge -- preview,
+        // editable trigger words with "Save triggers", group. Before, this opened
+        // the bare preview, and under Nodes 2.0 no trigger could be typed at all.
         badge.onclick = (e) => {
-            if (row.name && row.name !== "None") openPreviewOverlay(row.name, e);
+            if (!row.name || row.name === "None") return;
+            openGroupPreviewOverlay(row, e, node);
+            // the card can also change the row's group -- it tells the painted
+            // view; this panel repaints itself the moment the card is gone
+            const ov = document.getElementById("uls-group-overlay");
+            if (ov && ov.parentNode) {
+                const mo = new MutationObserver(() => {
+                    if (!ov.isConnected) { mo.disconnect(); render(node, root); }
+                });
+                mo.observe(ov.parentNode, { childList: true });
+            }
         };
         el.appendChild(badge);
 

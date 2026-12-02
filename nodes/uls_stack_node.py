@@ -2161,6 +2161,31 @@ def _get_trigger(lora_name: str) -> tuple:
     return guess, ("name" if guess else "")
 
 
+# v1453 (GitHub issue #6/#7, 02.12.): the trigger_words OUTPUT carries what is a
+# trigger -- typed, shipped (.txt), or in the header -- and from a file NAME only
+# a coined token: letters, digits INSIDE, letters again (bla8me, cat8s, fo8g,
+# r8ing, lac8e). That spelling is deliberate, so it IS the trigger. Any other
+# name guess ("refcontrol_v2_poses" -> "v2", "golden hour", a Chinese title) is
+# kept for the Inspector (tagged name?) but no longer goes into a prompt.
+_COINED_INSIDE_RE = re.compile(r'^[A-Za-z0-9]*[A-Za-z]\d+[A-Za-z][A-Za-z0-9]*$')
+_NAME_HELD_SEEN = set()
+
+
+def _trigger_for_output(lora_name, tw, src):
+    """True when (tw, src) from _get_trigger belongs in the trigger_words output."""
+    if src != "name":
+        return bool(tw)
+    if _COINED_INSIDE_RE.match(str(tw) or ""):
+        return True
+    key = str(lora_name)
+    if key not in _NAME_HELD_SEEN:
+        _NAME_HELD_SEEN.add(key)
+        print(f"[PLS] Trigger: '{os.path.basename(key)}' has no trigger of its own -- the filename "
+              f"guess '{tw}' stays out of trigger_words. Click the row's preview badge and type the "
+              f"trigger there (Save triggers).")
+    return False
+
+
 # ─── Group Sorting ─────────────────────────────────────────────────────────
 
 def _sort_active_rows(rows: list, flat_mode: bool = False,
@@ -2434,7 +2459,7 @@ class UltimateLoraStack:
             for row, w in zip(grp_rows, grp_weights, strict=True):
                 name = row.get("name", "")
                 tw, src = _get_trigger(name)     # v580: the source rides along
-                if tw and tw not in triggers:
+                if tw and tw not in triggers and _trigger_for_output(name, tw, src):
                     triggers.append(tw)
                 lora_info.append({
                     "name":          os.path.basename(name).replace(".safetensors", ""),
