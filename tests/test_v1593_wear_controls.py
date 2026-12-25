@@ -132,7 +132,7 @@ try:
     import ast
     _need(lit_fb and ast.literal_eval(lit_fb[0].strip()[len("return "):]) == FD.WEAR_BLENDS,
           "W7 the import fallback equals WEAR_BLENDS")
-    bl = [l for l in open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v413.txt"), encoding="utf-8").read().split("\n")
+    bl = [l for l in open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v414.txt"), encoding="utf-8").read().split("\n")
           if l.startswith("ULSFXFilm\t")]
     _need(bl and bl[0].endswith(",clip_dust,wear_frequency,wear_strength,wear_blend,clip_line_width,profile_lines,profile_scratches,profile_specks_light,profile_specks_dark,profile_mix,damage,vary_by_seed,vary_seed,vary_amount"), "W7 widget baseline extended")   # AMENDED v1594   # AMENDED v1611: profile_* appended   # AMENDED v1697: damage and the three vary_* fields were appended after it (v1691)
     # M1 / M2

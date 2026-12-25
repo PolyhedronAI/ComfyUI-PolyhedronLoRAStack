@@ -123,7 +123,7 @@ try:
     _need(0 < i_gh < i_cl < i_cs < i_cd, "C8 clip_lines / clip_scuffs / clip_dust appended after gate_hair")
     _need("clip_lines=float(clip_lines), clip_scuffs=float(clip_scuffs)" in fxn and "clip_dust=float(clip_dust)" in fxn,
           "C8 FX Film passes the three to the bank")
-    bl = [l for l in open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v413.txt"), encoding="utf-8").read().split("\n")
+    bl = [l for l in open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v414.txt"), encoding="utf-8").read().split("\n")
           if l.startswith("ULSFXFilm\t")]
     _need(bl and bl[0].endswith(",gate_hair,clip_lines,clip_scuffs,clip_dust,wear_frequency,wear_strength,wear_blend,clip_line_width,profile_lines,profile_scratches,profile_specks_light,profile_specks_dark,profile_mix,damage,vary_by_seed,vary_seed,vary_amount"), "C8 widget baseline extended")   # AMENDED v1593   # AMENDED v1611: profile_* appended   # AMENDED v1697: damage and the three vary_* fields were appended after it (v1691)
     # C9

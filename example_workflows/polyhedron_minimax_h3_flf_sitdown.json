@@ -210,18 +210,7 @@
     false,
     "placeholder",
     ""
-   ],
-   "widgets_values_named": {
-    "media_ref": "",
-    "frame_load_cap": 0,
-    "frame_skip": 0,
-    "force_fps": 24,
-    "batch_config": "",
-    "proc_config": "",
-    "keep_input_fps": false,
-    "on_empty": "placeholder",
-    "ph_media_ui": ""
-   }
+   ]
   },
   {
    "id": 307,
@@ -306,17 +295,7 @@
     "— select model —",
     "— select model —",
     "— select model —"
-   ],
-   "widgets_values_named": {
-    "select": 2,
-    "weight_dtype": "default",
-    "model_1": "minimax_h3_ref2va_pruned_int8_convrot.safetensors · 19.5 GB",
-    "model_2": "minimax_h3_fl2va_pruned_int8_convrot.safetensors · 19.5 GB",
-    "model_3": "Minimax-h3_Singularity_ref2va_Pruned_v1.3_int8.safetensors · 19.5 GB",
-    "model_4": "— select model —",
-    "model_5": "— select model —",
-    "model_6": "— select model —"
-   }
+   ]
   },
   {
    "id": 309,
@@ -461,17 +440,7 @@
     8,
     true,
     "auto"
-   ],
-   "widgets_values_named": {
-    "mode": "decode",
-    "tiling": "auto",
-    "tile_size": 512,
-    "tile_overlap": 64,
-    "temporal_size": 64,
-    "temporal_overlap": 8,
-    "mute_staging_logs": true,
-    "h3_still_fix": "auto"
-   }
+   ]
   },
   {
    "id": 310,
@@ -607,23 +576,7 @@
     true,
     true,
     ""
-   ],
-   "widgets_values_named": {
-    "filename_prefix": "%date:yyyy-MM-dd%/PH_%date:hhmmss%_FLF_SIT_E_MINIMAX",
-    "media_kind": "auto",
-    "image_format": "png",
-    "image_quality": 100,
-    "video_preset": "H.264 MP4 (delivery)",
-    "quality": 17,
-    "frame_rate": 24,
-    "autoplay": false,
-    "pingpong": false,
-    "loop_count": 0,
-    "trim_to_audio": false,
-    "save_metadata": true,
-    "save_output": true,
-    "ph_save_preview": ""
-   }
+   ]
   },
   {
    "id": 311,
@@ -833,18 +786,7 @@
     false,
     "placeholder",
     ""
-   ],
-   "widgets_values_named": {
-    "media_ref": "",
-    "frame_load_cap": 0,
-    "frame_skip": 0,
-    "force_fps": 24,
-    "batch_config": "",
-    "proc_config": "",
-    "keep_input_fps": false,
-    "on_empty": "placeholder",
-    "ph_media_ui": ""
-   }
+   ]
   },
   {
    "id": 312,
@@ -1011,22 +953,6 @@
     "fill {pos_N}",
     "//"
    ],
-   "widgets_values_named": {
-    "segments": 2,
-    "pos_1": "// LOOK\nphotorealistic live-action film, cinematic film still, natural colour, realistic exposure, fine detail in the skin, the hair and the fabric,\n// SCENE\na minimal photo studio, a plain warm beige wall, a light grey seamless floor, a pale pink plastic shell chair with thin brass legs standing in the middle, nothing else in the room,\n// LIGHT\nsoft, even, diffuse studio light from the front, gentle soft shadows, calm and bright, no hard light,",
-    "pos_2": "// SUBJECT\na young woman, long wavy blonde hair, a cream sleeveless top, a thin gold chain necklace, high-waisted light brown tailored trousers, black sandals,\n// MOOD\ncalm, relaxed, a quiet studio moment,",
-    "pos_3": "",
-    "pos_4": "",
-    "pos_5": "",
-    "pos_6": "",
-    "use_negative": true,
-    "neg_1": "// ANATOMY\nbad anatomy, deformed body, extra limbs, missing limbs, fused fingers, extra fingers, twisted legs, broken joints, distorted face,\n// IMAGE\nblurry, out of focus, low quality, jpeg artifacts, oversaturated, overexposed, underexposed, washed out, heavy noise, watermark, text, subtitles, logo, signature, frame border,\n// MOTION\nmorphing, cross-dissolve, double exposure, ghosting, flickering, sudden jumps, frozen frames, stuttering motion, warping, melting, teleporting,\n// SCENE\npeople in the background, second person, clutter, furniture, windows",
-    "separator": "comma",
-    "strip_comments": true,
-    "strip_newlines": false,
-    "external_mode": "fill {pos_N}",
-    "comment_markers": "//"
-   },
    "pls_field_heights": {
     "pos_1": 292,
     "pos_2": 210,
@@ -1129,16 +1055,7 @@
     "— none —",
     "— none —",
     "default"
-   ],
-   "widgets_values_named": {
-    "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors · 14.6 GB",
-    "type": "minimax",
-    "device": "default",
-    "clip_name_2": "— none —",
-    "clip_name_3": "— none —",
-    "clip_name_4": "— none —",
-    "weight_dtype": "default"
-   }
+   ]
   },
   {
    "id": 318,
@@ -1220,11 +1137,7 @@
    "widgets_values": [
     "minimax_h3_video_vae_fp16.safetensors · 4.9 GB",
     "auto"
-   ],
-   "widgets_values_named": {
-    "vae_name": "minimax_h3_video_vae_fp16.safetensors · 4.9 GB",
-    "precision": "auto"
-   }
+   ]
   },
   {
    "id": 319,
@@ -1316,10 +1229,7 @@
    },
    "widgets_values": [
     2
-   ],
-   "widgets_values_named": {
-    "select": 2
-   }
+   ]
   },
   {
    "id": 320,
@@ -1428,11 +1338,7 @@
    "widgets_values": [
     1,
     true
-   ],
-   "widgets_values_named": {
-    "select": 1,
-    "on_missing": true
-   }
+   ]
   },
   {
    "id": 321,
@@ -1491,10 +1397,7 @@
    },
    "widgets_values": [
     "4x_UniversalUpscalerV2-Neutral_115000_swaG.pth · 64 MB"
-   ],
-   "widgets_values_named": {
-    "model_name": "4x_UniversalUpscalerV2-Neutral_115000_swaG.pth · 64 MB"
-   }
+   ]
   },
   {
    "id": 322,
@@ -1758,46 +1661,7 @@
     "after refine",
     "",
     ""
-   ],
-   "widgets_values_named": {
-    "dual_moe": false,
-    "upscale_by": 1,
-    "upscale_by_low": 0.5,
-    "final_upscale_by": 8,
-    "denoise": 1,
-    "denoise_low": 1.3,
-    "steps": 0.25,
-    "steps_low": 5,
-    "cfg": 1,
-    "cfg_low": 1,
-    "seed": "randomize",
-    "control_after_generate": "euler",
-    "sampler_name": "simple",
-    "sampler_low": 1024,
-    "scheduler": 64,
-    "scheduler_low": 0,
-    "tile_size": "same as high",
-    "tile_overlap": "same as high",
-    "sigma_shift": 8,
-    "sigma_shift_low": "latent2rgb",
-    "result_preview": true,
-    "process_preview": "lanczos (gpu)",
-    "mute_staging_logs": 8,
-    "resize_method": "Off",
-    "per_batch": "model + fit",
-    "vae_tiling": 1.4,
-    "pixel_stage": -1,
-    "refine_order": "before pixel",
-    "audio_stream": "keep",
-    "pixel_speed": "off",
-    "restore_color": "lab",
-    "restore_overlap": 1,
-    "restore_frames": 0,
-    "restore_model": "off",
-    "restore_order": "after refine",
-    "pls_pu_result": "",
-    "pls_pu_process": ""
-   }
+   ]
   },
   {
    "id": 323,
@@ -2001,29 +1865,7 @@
     "same as high",
     "same as high",
     -1
-   ],
-   "widgets_values_named": {
-    "dual_moe": false,
-    "boundary": 0.875,
-    "handoff_mode": 6,
-    "seed": 291707820512938,
-    "control_after_generate": "randomize",
-    "steps": 8,
-    "cfg": 1,
-    "cfg_low": "euler",
-    "sampler_name": "simple",
-    "sampler_low": 1,
-    "scheduler": true,
-    "scheduler_low": 0,
-    "sigma_shift": 10000,
-    "sigma_shift_low": false,
-    "denoise": "◈ Video · TAE (taeh3) · 22 MB",
-    "add_noise": 0,
-    "start_at_step": "Continuous",
-    "end_at_step": "same as high",
-    "return_with_leftover_noise": "same as high",
-    "preview_mode": -1
-   }
+   ]
   },
   {
    "id": 325,
@@ -2168,11 +2010,7 @@
    "widgets_values": [
     0,
     ""
-   ],
-   "widgets_values_named": {
-    "fps": 0,
-    "ph_mediainfo_readout": ""
-   }
+   ]
   },
   {
    "id": 326,
@@ -2250,11 +2088,7 @@
    "widgets_values": [
     "minimax_h3_audio_vae_fp32.safetensors · 577 MB",
     "auto"
-   ],
-   "widgets_values_named": {
-    "vae_name": "minimax_h3_audio_vae_fp32.safetensors · 577 MB",
-    "precision": "auto"
-   }
+   ]
   },
   {
    "id": 328,
@@ -2346,10 +2180,7 @@
    },
    "widgets_values": [
     2
-   ],
-   "widgets_values_named": {
-    "select": 2
-   }
+   ]
   },
   {
    "id": 329,
@@ -2451,9 +2282,6 @@
    "widgets_values": [
     "{\"rows\":[{\"enabled\":false,\"name\":\"Minimax_H3\\\\minimax_h3_turbo_v4_step600_ema_pruned_comfyui.safetensors\",\"weight\":1},{\"enabled\":true,\"name\":\"Minimax_H3\\\\minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\minimax_h3_fl2v_turbo_4step_v1.1_768p_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\MiniMax-H3-Ref2VA-Acc-8Step.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\MiniMax-H3-FL2VA-Acc-8Step.safetensors\",\"weight\":1},{\"enabled\":true,\"name\":\"Minimax_H3\\\\minimax_h3_hyperflow_8step_v1.0_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\Minimax H3_Motion_Repair.safetensors\",\"weight\":1}],\"mode\":\"SEQ\",\"dare_variant\":\"channel\",\"apply\":\"patch\"}"
    ],
-   "widgets_values_named": {
-    "engine_config": "{\"rows\":[{\"enabled\":false,\"name\":\"Minimax_H3\\\\minimax_h3_turbo_v4_step600_ema_pruned_comfyui.safetensors\",\"weight\":1},{\"enabled\":true,\"name\":\"Minimax_H3\\\\minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\minimax_h3_fl2v_turbo_4step_v1.1_768p_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\MiniMax-H3-Ref2VA-Acc-8Step.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\MiniMax-H3-FL2VA-Acc-8Step.safetensors\",\"weight\":1},{\"enabled\":true,\"name\":\"Minimax_H3\\\\minimax_h3_hyperflow_8step_v1.0_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\Minimax H3_Motion_Repair.safetensors\",\"weight\":1}],\"mode\":\"SEQ\",\"dare_variant\":\"channel\",\"apply\":\"patch\"}"
-   },
    "_engine": "{\"rows\":[{\"enabled\":false,\"name\":\"Minimax_H3\\\\minimax_h3_turbo_v4_step600_ema_pruned_comfyui.safetensors\",\"weight\":1},{\"enabled\":true,\"name\":\"Minimax_H3\\\\minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\minimax_h3_fl2v_turbo_4step_v1.1_768p_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\MiniMax-H3-Ref2VA-Acc-8Step.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\MiniMax-H3-FL2VA-Acc-8Step.safetensors\",\"weight\":1},{\"enabled\":true,\"name\":\"Minimax_H3\\\\minimax_h3_hyperflow_8step_v1.0_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\Minimax H3_Motion_Repair.safetensors\",\"weight\":1}],\"mode\":\"SEQ\",\"dareVariant\":\"channel\",\"apply\":\"patch\"}",
    "extensions": {
     "_engine": "{\"rows\":[{\"enabled\":false,\"name\":\"Minimax_H3\\\\minimax_h3_turbo_v4_step600_ema_pruned_comfyui.safetensors\",\"weight\":1},{\"enabled\":true,\"name\":\"Minimax_H3\\\\minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\minimax_h3_fl2v_turbo_4step_v1.1_768p_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\MiniMax-H3-Ref2VA-Acc-8Step.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\MiniMax-H3-FL2VA-Acc-8Step.safetensors\",\"weight\":1},{\"enabled\":true,\"name\":\"Minimax_H3\\\\minimax_h3_hyperflow_8step_v1.0_comfyui_bf16.safetensors\",\"weight\":1},{\"enabled\":false,\"name\":\"Minimax_H3\\\\Minimax H3_Motion_Repair.safetensors\",\"weight\":1}],\"mode\":\"SEQ\",\"dareVariant\":\"channel\",\"apply\":\"patch\"}"
@@ -2516,10 +2344,7 @@
    },
    "widgets_values": [
     "4x_NMKD-Siax_200k.pth · 64 MB"
-   ],
-   "widgets_values_named": {
-    "model_name": "4x_NMKD-Siax_200k.pth · 64 MB"
-   }
+   ]
   },
   {
    "id": 331,
@@ -2652,23 +2477,7 @@
     true,
     true,
     ""
-   ],
-   "widgets_values_named": {
-    "filename_prefix": "%date:yyyy-MM-dd%/PH_%date:hhmmss%_FLF_SIT_E_ESRGAN",
-    "media_kind": "auto",
-    "image_format": "png",
-    "image_quality": 100,
-    "video_preset": "H.264 MP4 (delivery)",
-    "quality": 17,
-    "frame_rate": 24,
-    "autoplay": false,
-    "pingpong": false,
-    "loop_count": 0,
-    "trim_to_audio": false,
-    "save_metadata": true,
-    "save_output": true,
-    "ph_save_preview": ""
-   }
+   ]
   },
   {
    "id": 332,
@@ -2801,23 +2610,7 @@
     true,
     true,
     ""
-   ],
-   "widgets_values_named": {
-    "filename_prefix": "%date:yyyy-MM-dd%/PH_%date:hhmmss%_FLF_SIT_E_ESRGAN",
-    "media_kind": "auto",
-    "image_format": "png",
-    "image_quality": 100,
-    "video_preset": "H.264 MP4 (delivery)",
-    "quality": 17,
-    "frame_rate": 24,
-    "autoplay": false,
-    "pingpong": false,
-    "loop_count": 0,
-    "trim_to_audio": false,
-    "save_metadata": true,
-    "save_output": true,
-    "ph_save_preview": ""
-   }
+   ]
   },
   {
    "id": 333,
@@ -3027,18 +2820,7 @@
     false,
     "placeholder",
     ""
-   ],
-   "widgets_values_named": {
-    "media_ref": "",
-    "frame_load_cap": 0,
-    "frame_skip": 0,
-    "force_fps": 24,
-    "batch_config": "",
-    "proc_config": "",
-    "keep_input_fps": false,
-    "on_empty": "placeholder",
-    "ph_media_ui": ""
-   }
+   ]
   },
   {
    "id": 335,
@@ -3255,19 +3037,7 @@
     "randomize",
     1,
     0
-   ],
-   "widgets_values_named": {
-    "latent_type": "MiniMax H3 AV (video+audio)",
-    "width": 768,
-    "height": 1344,
-    "length": 141,
-    "batch_size": 1,
-    "noise_type": "zeros",
-    "noise_seed": 658737346527778,
-    "control_after_generate": "randomize",
-    "noise_strength": 1,
-    "duration_seconds": 0
-   }
+   ]
   },
   {
    "id": 336,
@@ -3400,23 +3170,7 @@
     true,
     true,
     ""
-   ],
-   "widgets_values_named": {
-    "filename_prefix": "%date:yyyy-MM-dd%/PH_%date:hhmmss%_FLF_SIT_E_UPSCALE_BAK",
-    "media_kind": "auto",
-    "image_format": "png",
-    "image_quality": 100,
-    "video_preset": "H.264 MP4 (delivery)",
-    "quality": 17,
-    "frame_rate": 24,
-    "autoplay": false,
-    "pingpong": false,
-    "loop_count": 0,
-    "trim_to_audio": false,
-    "save_metadata": true,
-    "save_output": true,
-    "ph_save_preview": ""
-   }
+   ]
   },
   {
    "id": 337,
@@ -3587,21 +3341,7 @@
     0,
     0.1,
     "keep"
-   ],
-   "widgets_values_named": {
-    "ckpt_name": "◈ rife426.pth · 23 MB",
-    "rate_mode": "multiplier",
-    "multiplier": 2,
-    "source_fps": 24,
-    "target_fps": 24,
-    "precision": "float32",
-    "ensemble": true,
-    "fast_mode": true,
-    "scale_factor": 1,
-    "static_skip": 0,
-    "cut_guard": 0.1,
-    "audio_mode": "keep"
-   }
+   ]
   },
   {
    "id": 338,
@@ -3757,23 +3497,7 @@
     true,
     true,
     ""
-   ],
-   "widgets_values_named": {
-    "filename_prefix": "%date:yyyy-MM-dd%/PH_%date:hhmmss%_FLF_SIT_E_INTERP",
-    "media_kind": "auto",
-    "image_format": "png",
-    "image_quality": 100,
-    "video_preset": "H.264 MP4 (delivery)",
-    "quality": 17,
-    "frame_rate": 24,
-    "autoplay": false,
-    "pingpong": false,
-    "loop_count": 0,
-    "trim_to_audio": true,
-    "save_metadata": true,
-    "save_output": true,
-    "ph_save_preview": ""
-   }
+   ]
   },
   {
    "id": 339,
@@ -3909,9 +3633,6 @@
    "widgets_values": [
     "{\"rows\":[],\"mult\":1,\"group_modes\":{},\"group_dare\":{},\"group_trim\":{\"subject\":true,\"scene\":true},\"group_resolve\":{},\"group_trim_amount\":{},\"group_mult\":{},\"group_cap\":{},\"flatMode\":false,\"groupOrder\":{\"custom\":4,\"motion\":3,\"subject\":1,\"scene\":2},\"dare_variant\":\"channel\",\"apply\":\"patch\"}"
    ],
-   "widgets_values_named": {
-    "uls_config": "{\"rows\":[],\"mult\":1,\"group_modes\":{},\"group_dare\":{},\"group_trim\":{\"subject\":true,\"scene\":true},\"group_resolve\":{},\"group_trim_amount\":{},\"group_mult\":{},\"group_cap\":{},\"flatMode\":false,\"groupOrder\":{\"custom\":4,\"motion\":3,\"subject\":1,\"scene\":2},\"dare_variant\":\"channel\",\"apply\":\"patch\"}"
-   },
    "_uls": "{\"rows\":[],\"mult\":1,\"groupDare\":{},\"group_trim\":{\"subject\":true,\"scene\":true},\"group_resolve\":{},\"group_trim_amount\":{},\"group_mult\":{},\"group_cap\":{},\"flatMode\":false,\"groupOrder\":{\"custom\":4,\"motion\":3,\"subject\":1,\"scene\":2},\"apply\":\"patch\"}",
    "extensions": {
     "_uls": "{\"rows\":[],\"mult\":1,\"groupDare\":{},\"group_trim\":{\"subject\":true,\"scene\":true},\"group_resolve\":{},\"group_trim_amount\":{},\"group_mult\":{},\"group_cap\":{},\"flatMode\":false,\"groupOrder\":{\"custom\":4,\"motion\":3,\"subject\":1,\"scene\":2},\"apply\":\"patch\"}"
@@ -3946,10 +3667,6 @@
     "",
     "1 = NO UPSCALE\n2 = UPSCALE\n\n"
    ],
-   "widgets_values_named": {
-    "title": "",
-    "text": "1 = NO UPSCALE\n2 = UPSCALE\n\n"
-   },
    "color": "#232",
    "bgcolor": "#353"
   },
@@ -3982,10 +3699,6 @@
     "",
     "1 = NEW VIDEO FROM THIS WORKFLOW\n2 = OLD VIDEO FROM THE MEDIA LOADER"
    ],
-   "widgets_values_named": {
-    "title": "",
-    "text": "1 = NEW VIDEO FROM THIS WORKFLOW\n2 = OLD VIDEO FROM THE MEDIA LOADER"
-   },
    "color": "#332922",
    "bgcolor": "#593930"
   },
@@ -4018,10 +3731,6 @@
     "",
     "1 = NO VIDEO INTERPOLATION\n2 = VIDEO INTERPOLATION\n\n"
    ],
-   "widgets_values_named": {
-    "title": "",
-    "text": "1 = NO VIDEO INTERPOLATION\n2 = VIDEO INTERPOLATION\n\n"
-   },
    "color": "#323",
    "bgcolor": "#535"
   },
@@ -4054,10 +3763,6 @@
     "",
     "Attention backend\n\nsage fp8 cuda++ is the fastest path on a recent NVIDIA card, but it\nneeds Sage Attention installed. If the console says it is missing,\nswitch this to 'auto' -- the graph runs either way."
    ],
-   "widgets_values_named": {
-    "title": "",
-    "text": "Attention backend\n\nsage fp8 cuda++ is the fastest path on a recent NVIDIA card, but it\nneeds Sage Attention installed. If the console says it is missing,\nswitch this to 'auto' -- the graph runs either way."
-   },
    "color": "#232",
    "bgcolor": "#353"
   },
@@ -4090,10 +3795,6 @@
     "",
     "No negative prompt on H3\n\nH3 runs at CFG 1: the sampler reads the positive only, a negative\nhas nothing to push against.\n\nNAG cannot help either. It guides inside a CROSS-attention, and H3\nhas none -- text, video and audio run as one joint sequence. The\nPolyhedron NAG node refuses H3 and says so in the console, so this\ntemplate has no NAG node.\n\nTo keep something out of the picture, describe what you DO want."
    ],
-   "widgets_values_named": {
-    "title": "",
-    "text": "No negative prompt on H3\n\nH3 runs at CFG 1: the sampler reads the positive only, a negative\nhas nothing to push against.\n\nNAG cannot help either. It guides inside a CROSS-attention, and H3\nhas none -- text, video and audio run as one joint sequence. The\nPolyhedron NAG node refuses H3 and says so in the console, so this\ntemplate has no NAG node.\n\nTo keep something out of the picture, describe what you DO want."
-   },
    "color": "#233",
    "bgcolor": "#355"
   },
@@ -4178,18 +3879,7 @@
     3,
     true,
     true
-   ],
-   "widgets_values_named": {
-    "attention": "sage fp8 cuda++",
-    "fallback": true,
-    "attention_first": "same as main",
-    "first_steps": 0,
-    "attention_last": "same as main",
-    "last_steps": 0,
-    "sparse_time_window": 3,
-    "sparse_sink": true,
-    "live_check": true
-   }
+   ]
   },
   {
    "id": 357,
@@ -4362,11 +4052,7 @@
    "widgets_values": [
     512,
     0.9
-   ],
-   "widgets_values_named": {
-    "model_limit": 512,
-    "warn_threshold": 0.9
-   }
+   ]
   },
   {
    "id": 360,
@@ -4469,10 +4155,6 @@
     "",
     "Load Model: select\n1 = ref2va  -- reference pictures (REFS)\n2 = fl2va   -- text, first/last frame (T2V, KEYFRAMES)\n3 = a ref2va merge (Singularity)"
    ],
-   "widgets_values_named": {
-    "title": "",
-    "text": "Load Model: select\n1 = ref2va  -- reference pictures (REFS)\n2 = fl2va   -- text, first/last frame (T2V, KEYFRAMES)\n3 = a ref2va merge (Singularity)"
-   },
    "color": "#232",
    "bgcolor": "#353"
   },
@@ -4505,10 +4187,6 @@
     "",
     "PICTURES + POSE VIDEO\nCopy the three files from the pack's assets/flf_sitdown/\ninto your ComfyUI input folder and pick them here:\nimage_1 (first frame, 0.00 s): flf_A_stand.png\nimage_2 (last frame, 4.45 s):  flf_B_sit.png\npose video (group 2a):         flf_pose_sitdown_x1.mp4"
    ],
-   "widgets_values_named": {
-    "title": "",
-    "text": "PICTURES\nA flf_A_stand.png -> image_1 at 0.00 s (first frame)\nB flf_B_sit.png -> image_2 at 4.45 s (last frame)"
-   },
    "color": "#232",
    "bgcolor": "#353"
   },
@@ -4541,10 +4219,6 @@
     "",
     "Minimax_h3_ref2v: for Image to Video (4 steps)\nMinimax_h3_fl2v_turbo: for Text to Video (8 steps // 4 steps)\n\n🛈 I use all of it simultaneously with 8 Steps. Seems to be ok. :)"
    ],
-   "widgets_values_named": {
-    "title": "",
-    "text": "Minimax_h3_ref2v: for Image to Video (4 steps)\nMinimax_h3_fl2v_turbo: for Text to Video (8 steps // 4 steps)\n\n🛈 I use all of it simultaneously with 8 Steps. Seems to be ok. :)"
-   },
    "color": "#232",
    "bgcolor": "#353"
   },
@@ -4654,27 +4328,7 @@
     "off",
     0,
     1
-   ],
-   "widgets_values_named": {
-    "exposure": 0,
-    "temperature": 0,
-    "tint": 0,
-    "contrast": 0,
-    "gamma": 1,
-    "shadows": 0,
-    "highlights": 0,
-    "saturation": 0,
-    "vibrance": 0,
-    "hue_shift": 0,
-    "lut_name": "none",
-    "lut_strength": 1,
-    "sharpen_amount": 0,
-    "sharpen_radius": 0.5,
-    "preset": "none",
-    "auto_mode": "off",
-    "sharpen_threshold": 0,
-    "detail_amount": 1
-   }
+   ]
   },
   {
    "id": 380,
@@ -4742,13 +4396,7 @@
     12,
     true,
     "hyperflow_8step_h3_raw"
-   ],
-   "widgets_values_named": {
-    "sigmas_text": "1, 0.931506, 0.839236, 0.703462, 0.5, 0.296538, 0.160764, 0.068494, 0",
-    "shift": 12,
-    "enforce_terminal_zero": true,
-    "preset": "hyperflow_8step_h3_raw"
-   }
+   ]
   },
   {
    "id": 381,
@@ -4865,12 +4513,7 @@
     "Merge check (vs SEQ)",
     24,
     "auto"
-   ],
-   "widgets_values_named": {
-    "analysis_depth": "Merge check (vs SEQ)",
-    "max_layers": 24,
-    "device": "auto"
-   }
+   ]
   },
   {
    "id": 383,
@@ -4928,8 +4571,7 @@
     "ph_show_text_widened": true,
     "ph_show_text": "{\"rows\": [], \"mult\": 1, \"group_modes\": {}, \"group_dare\": {}, \"group_trim\": {\"subject\": true, \"scene\": true}, \"group_resolve\": {}, \"group_trim_amount\": {}, \"group_mult\": {}, \"group_cap\": {}, \"flatMode\": false, \"groupOrder\": {\"custom\": 4, \"motion\": 3, \"subject\": 1, \"scene\": 2}, \"dare_variant\": \"channel\", \"apply\": \"patch\", \"lora_info\": []}"
    },
-   "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values": []
   },
   {
    "id": 384,
@@ -4987,8 +4629,7 @@
     "ph_show_text_widened": true,
     "ph_show_text": "⬡ Polyhedron LoRA Inspector\n  (no lora_info — connect uls_config_out from Stack v119+)"
    },
-   "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values": []
   },
   {
    "id": 385,
@@ -5046,8 +4687,7 @@
     "ph_show_text_widened": true,
     "ph_show_text": ">>> ⚠ OVER YOUR BUDGET — see details below <<<\n═══ Polyhedron Token Counter ═══\n  Your budget : 512 tokens  (self-set, not the encoder's cap)\n  Warn at     : 460 tokens (90%)\n  Method      : qwen3vl_32b — the live encoder (exact)\n  Encoder     : qwen3vl_32b · no cap (never truncates)\n─────────────────────────────────\n  POSITIVE    :  606 / 512  (118.4%)  ✗ OVER by 94\n                [████████████████████████████████▓▓▓▓▓▓]\n                434 words → 1.40 tokens/word\n\n  NEGATIVE    :  107 / 512  ( 20.9%)  ✓ ok\n                [███████░░░░░░░░░░░░░░░░░░░░░░░░░]\n                63 words → 1.70 tokens/word\n─────────────────────────────────\n  MiniMax H3 — position axis\n    Nothing is truncated here: this encoder has no cap.\n    Wire `latent` to see how far the prompt pushes\n    the clip along the shared time axis.\n    ⚠ over 512 tokens — not a cap, but the span\n      LoRAs are trained within (ai-toolkit default).\n\n    block map: wire the RAW prompt text (with its\n    // heads) to see where the tokens actually go.\n─────────────────────────────────\n  ⚠ OVER YOUR BUDGET by 94 token(s).\n    This encoder has NO cap — nothing is truncated, so this is\n    your own guide rail talking, not a failure. Long prompts\n    still cost attention and tend to dilute the subject.\n    Where 512 is REAL: kijai's WanVideoWrapper has a fixed\n      512-wide buffer → 'RuntimeError: Trying to create tensor\n      with negative dimension'. On that path, stay under it.\n    • Shorten the prompt — drop redundant tags and remove any\n      (word:1.x) weight syntax: WAN/UMT5 ignores the weighting,\n      and so does MiniMax H3, but both still spend tokens on the\n      digits and parentheses (measured: 8 words → 35 tokens).\n─────────────────────────────────"
    },
-   "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values": []
   },
   {
    "id": 386,
@@ -5154,27 +4794,7 @@
     "off",
     3,
     1
-   ],
-   "widgets_values_named": {
-    "exposure": 0,
-    "temperature": 0,
-    "tint": 0,
-    "contrast": 0,
-    "gamma": 1,
-    "shadows": 0,
-    "highlights": 0,
-    "saturation": 0,
-    "vibrance": 0,
-    "hue_shift": 0,
-    "lut_name": "none",
-    "lut_strength": 1,
-    "sharpen_amount": 0.4,
-    "sharpen_radius": 1.1,
-    "preset": "none",
-    "auto_mode": "off",
-    "sharpen_threshold": 3,
-    "detail_amount": 1
-   }
+   ]
   },
   {
    "id": 388,
@@ -5206,10 +4826,6 @@
     "HOW THIS WORKFLOW RUNS -- first -> last frame: she sits down",
     "FIRST -> LAST FRAME -- A) she stands, B) she has sat down on the chair\nKeyframes and pose video from the Pexels clip 11066122 (portrait, Pexels licence); the files are in\nassets/flf_sitdown/, the original clip beside them (see docs/third_party/flf_sitdown_media.md).\n\n- One shot, 4.46 s (107 frames). The official FL2VA rule: describe the WAY, not the two pictures --\n  first-frame state -> visible intermediate changes -> narrowing difference -> last-frame state.\n- The pair decides: B is made FROM A (same camera, light, background) -- else the model has no common\n  ground and fades A into B (a dissolve).\n- Transition Check (group 8) after the decode: the pair, then MOTION / DISSOLVE / SNAP for the clip,\n  and how close the clip's ends came to A and B.\n- Seed FIXED as in the run shown in the README (assets/flf_sitdown_run.mp4).\n\nTHE CONTROL: first + last frame + pose, depth and canny from ONE video, blended to ONE control.\nIN: Media Loader 'pose video' (2a) -> Control Fit (length, size, 24 fps).\nMAP: Control Map pose (2a), depth (2c), canny (2d) read the same fitted frames; each shows its\n  frames in the node and is saved as a video; the pose save writes the keypoints JSON.\nBLEND (2e): depth as the base, pose and canny over it, black = clear -> ONE control,\n  saved too -> ONE Apply Control (5d, 0.9 until 60 %). 2f (bypassed): reuse a saved control video.\nModels: a missing one turns its node's line orange -- Download (sha256-checked).\nPreview: the light WAN TAE (lighttaew2_1) on every sampler."
    ],
-   "widgets_values_named": {
-    "title": "HOW THIS WORKFLOW RUNS -- first -> last frame E",
-    "text": "FIRST -> LAST FRAME -- A) she stands, B) she has sat down on the chair\nKeyframes and pose from the Pexels clip 11066122 (portrait 768x1344, free licence).\n\n- One shot, 4.46 s (107 frames). The official FL2VA rule: describe the WAY, not the two pictures --\n  first-frame state -> visible intermediate changes -> narrowing difference -> last-frame state.\n- The pair decides: make B FROM A (same camera, light, background; an image edit of A), else the model\n  has no common ground and fades A into B (a dissolve).\n- Transition Check (group 8) after the decode: the pair, then MOTION / DISSOLVE / SNAP for the clip,\n  and how close the clip's ends came to A and B. Its thresholds are rules of thumb until we have renders.\n- Seed FIXED (2094697665): A, B and C render the same noise -- compare them.\n- Saves: today's folder, PH_<time>_FLF_SIT_D_...; the clip lands on the timeline's track (flf_sit).\n\nTHIS VARIANT -- D: first + last frame + pose, depth and canny from one video, blended to ONE control.\nIN: Media Loader 'pose video' (2a, a video or one image) -> Control Fit (length, size, 24 fps).\nMAP: Control Map pose (2a), depth (2c), canny (2d) read the same fitted frames; each shows its\n  frames in the node and is saved as a video (templates); the pose save writes the keypoints JSON.\nBLEND (2e): depth as the base, pose (1.0) and canny (0.6) over it, black = clear -> ONE control,\n  saved too -> ONE Apply Control (5d, 0.8 until 60 %). 2f (bypassed): reuse a saved control video.\nflf_pose_sitdown_x1.mp4 = the real speed: 0.6 s standing, 2.0 s sitting down, 1.8 s seated.\n\nE = D + the findings of run D (23.10.):\n- D measured: MOTION (residual 0.43, the real clip 0.45), both keyframes hit (29 dB), no jumps.\n  Timing: half of the way at 1.17 s (real clip 1.38 s), 90 % at 3.71 s (real 4.17 s) -- a little early.\n- Apply Control 0.8 -> 0.9: the blended control holds the real timing tighter.\n- Canny now 'difference' in the Blend: white lines stay visible on the bright depth map.\n- The control maps show their frames in the Saves (running preview, autoplay on);\n  the maps and the Blend no longer render their own previews (lighter UI).\n- The clip comes out ~3 % darker than the keyframes (a decode shift, not the pose)."
-   },
    "color": "#232",
    "bgcolor": "#353"
   },
@@ -5300,18 +4916,7 @@
     1,
     null,
     null
-   ],
-   "widgets_values_named": {
-    "seed": 2094697665,
-    "control_after_generate": "fixed",
-    "noise_type": "gaussian",
-    "noise_strength": 1,
-    "preview_width": 64,
-    "preview_height": 64,
-    "noise_character": 1,
-    "🎲 Roll": null,
-    "↺ Reuse last": null
-   }
+   ]
   },
   {
    "id": 390,
@@ -5540,16 +5145,7 @@
     18,
     "guide + hold in the latent",
     16
-   ],
-   "widgets_values_named": {
-    "mode": "K2 motion context (frames)",
-    "context_frames": 22,
-    "with_audio": true,
-    "anchor_frame": -1,
-    "audio_context": 18,
-    "hold": "guide + hold in the latent",
-    "release_frames": 16
-   }
+   ]
   },
   {
    "id": 391,
@@ -5668,12 +5264,7 @@
     1,
     22,
     "free"
-   ],
-   "widgets_values_named": {
-    "strength": 1,
-    "start_frame": 22,
-    "after": "free"
-   }
+   ]
   },
   {
    "id": 392,
@@ -5889,18 +5480,7 @@
     false,
     "placeholder",
     ""
-   ],
-   "widgets_values_named": {
-    "media_ref": "",
-    "frame_load_cap": 0,
-    "frame_skip": 0,
-    "force_fps": 24,
-    "batch_config": "",
-    "proc_config": "",
-    "keep_input_fps": false,
-    "on_empty": "placeholder",
-    "ph_media_ui": ""
-   }
+   ]
   },
   {
    "id": 394,
@@ -6021,18 +5601,7 @@
     32,
     true,
     true
-   ],
-   "widgets_values_named": {
-    "upscaler": "(put an H3 latent upscaler into models/latent_upscale_models)",
-    "size_mode": "scale",
-    "scale": 2,
-    "width": 1344,
-    "height": 768,
-    "megapixels": 1,
-    "align": 32,
-    "temporal_chunking": true,
-    "free_vram_first": true
-   }
+   ]
   },
   {
    "id": 395,
@@ -6171,13 +5740,7 @@
     16,
     true,
     "0.50, 0.30, 0.14, 0.06, 0"
-   ],
-   "widgets_values_named": {
-    "context_frames": 22,
-    "release_frames": 16,
-    "freeze_audio": true,
-    "sigmas": "0.50, 0.30, 0.14, 0.06, 0"
-   }
+   ]
   },
   {
    "id": 396,
@@ -6399,29 +5962,7 @@
     "same as high",
     "same as high",
     -1
-   ],
-   "widgets_values_named": {
-    "dual_moe": false,
-    "boundary": 0.875,
-    "handoff_mode": 6,
-    "seed": 0,
-    "control_after_generate": "randomize",
-    "steps": 20,
-    "cfg": 6,
-    "cfg_low": "euler",
-    "sampler_name": "simple",
-    "sampler_low": 1,
-    "scheduler": true,
-    "scheduler_low": 0,
-    "sigma_shift": 10000,
-    "sigma_shift_low": false,
-    "denoise": "Still · ComfyUI",
-    "add_noise": 0,
-    "start_at_step": "Continuous",
-    "end_at_step": "same as high",
-    "return_with_leftover_noise": "same as high",
-    "preview_mode": -1
-   }
+   ]
   },
   {
    "id": 387,
@@ -6700,10 +6241,7 @@
    },
    "widgets_values": [
     "{\"v\": 1, \"seconds\": 4.458, \"style\": \"\", \"shots\": [{\"at\": 0, \"cut\": \"the camera cuts to\", \"text\": \"{pos_1}\\n// CAMERA\\nstatic camera at waist height, a full-body vertical shot, the whole woman and the chair in frame, the camera does not move, sharp focus on her,\\n{pos_2}\\n// MOTION\\nBeginning in the position and framing established by Picture 1, the woman stands upright in front of the chair facing the camera, her right hand lightly touching the edge of the seat. She bends her knees and spreads her arms a little to the sides, her upper body leaning slightly forward as she lowers herself in one smooth movement toward the seat, her eyes on the camera. Her hips settle into the shell seat, she straightens up, her hands come to rest on the edge of the seat beside her thighs, her feet slightly apart on the floor, settling into the position established by Picture 2 at the end of the shot, then she sits still,\"}], \"anchors\": [{\"src\": \"image_1\", \"at\": 0.0}, {\"src\": \"image_2\", \"at\": 4.45}], \"soundscape\": \"a quiet photo studio, the soft rustle of her clothes, the light creak of the plastic chair as she sits down, her calm breathing, a faint room tone\", \"music\": \"N/A\", \"from\": \"\", \"render\": \"whole\", \"active\": 1, \"project\": \"flf_sitdown\", \"transitions\": [], \"carry_mode\": \"pin\", \"triggers\": \"\", \"target\": \"fl2va\", \"head_frames\": 22}"
-   ],
-   "widgets_values_named": {
-    "timeline": "{\"v\": 1, \"seconds\": 4.458, \"style\": \"\", \"shots\": [{\"at\": 0, \"cut\": \"the camera cuts to\", \"text\": \"{pos_1}\\n// CAMERA\\nstatic camera at waist height, a full-body vertical shot, the whole woman and the chair in frame, the camera does not move, sharp focus on her,\\n{pos_2}\\n// MOTION\\nBeginning in the position and framing established by Picture 1, the woman stands upright in front of the chair facing the camera, her right hand lightly touching the edge of the seat. She bends her knees and spreads her arms a little to the sides, her upper body leaning slightly forward as she lowers herself in one smooth movement toward the seat, her eyes on the camera. Her hips settle into the shell seat, she straightens up, her hands come to rest on the edge of the seat beside her thighs, her feet slightly apart on the floor, settling into the position established by Picture 2 at the end of the shot, then she sits still,\"}], \"anchors\": [{\"src\": \"image_1\", \"at\": 0.0}, {\"src\": \"image_2\", \"at\": 4.45}], \"soundscape\": \"a quiet photo studio, the soft rustle of her clothes, the light creak of the plastic chair as she sits down, her calm breathing, a faint room tone\", \"music\": \"N/A\", \"from\": \"\", \"render\": \"whole\", \"active\": 1, \"project\": \"flf_sit\", \"transitions\": [], \"carry_mode\": \"pin\", \"triggers\": \"\", \"target\": \"fl2va\", \"head_frames\": 22}"
-   }
+   ]
   },
   {
    "id": 398,
@@ -6882,12 +6420,7 @@
     "",
     "cover both",
     ""
-   ],
-   "widgets_values_named": {
-    "prompt": "",
-    "frame_fit": "cover both",
-    "tags": ""
-   }
+   ]
   },
   {
    "id": 399,
@@ -6918,10 +6451,6 @@
     "",
     "GUIDES\nPictures placed between the first and the last frame\ncome in here (Cine Timeline 'anchors').\nNothing to add -> passes through."
    ],
-   "widgets_values_named": {
-    "title": "",
-    "text": "GUIDES\nPictures placed between the first and the last frame\ncome in here (Cine Timeline 'anchors').\nNothing to add -> passes through."
-   },
    "color": "#332922",
    "bgcolor": "#593930"
   },
@@ -6954,10 +6483,6 @@
     "",
     "AUDIO LOCK -- bypassed\nA given sound track is held, the picture is made to it.\nTo use: un-bypass Audio Lock AND its Media Loader,\nload the sound in the loader."
    ],
-   "widgets_values_named": {
-    "title": "",
-    "text": "AUDIO LOCK -- bypassed\nA given sound track is held, the picture is made to it.\nTo use: un-bypass Audio Lock AND its Media Loader,\nload the sound in the loader."
-   },
    "color": "#332922",
    "bgcolor": "#593930"
   },
@@ -6990,10 +6515,6 @@
     "",
     "SECOND PASS -- bypassed\nH3 Latent Upscale -> Second Pass Hold -> sampler 2:\na second pass on a larger latent; Hold keeps a carried\nhead in place. To use: un-bypass all three."
    ],
-   "widgets_values_named": {
-    "title": "",
-    "text": "SECOND PASS -- bypassed\nH3 Latent Upscale -> Second Pass Hold -> sampler 2:\na second pass on a larger latent; Hold keeps a carried\nhead in place. To use: un-bypass all three."
-   },
    "color": "#332922",
    "bgcolor": "#593930"
   },
@@ -7065,10 +6586,7 @@
    },
    "widgets_values": [
     0.08
-   ],
-   "widgets_values_named": {
-    "pixel_level": 0.08
-   }
+   ]
   },
   {
    "id": 403,
@@ -7108,8 +6626,7 @@
      "input_ue_unconnectable": {}
     }
    },
-   "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values": []
   },
   {
    "id": 404,
@@ -7361,18 +6878,7 @@
     false,
     "placeholder",
     ""
-   ],
-   "widgets_values_named": {
-    "media_ref": "",
-    "frame_load_cap": 0,
-    "frame_skip": 0,
-    "force_fps": 24,
-    "batch_config": "",
-    "proc_config": "",
-    "keep_input_fps": false,
-    "on_empty": "placeholder",
-    "ph_media_ui": ""
-   }
+   ]
   },
   {
    "id": 406,
@@ -7483,21 +6989,7 @@
     32,
     0,
     0
-   ],
-   "widgets_values_named": {
-    "target_fps": 24,
-    "source_fps": 0,
-    "start": 0,
-    "frames": 107,
-    "grid": "17n+5 (video latent grid)",
-    "at_the_end": "hold last frame",
-    "width": 768,
-    "height": 1344,
-    "size_mode": "fill (crop)",
-    "multiple": 32,
-    "block": 0,
-    "block_index": 0
-   }
+   ]
   },
   {
    "id": 407,
@@ -7580,19 +7072,7 @@
     0.5,
     504,
     false
-   ],
-   "widgets_values_named": {
-    "mode": "pose (SDPose)",
-    "pose_model": "sdpose_wholebody_fp16.safetensors · 1.8 GB",
-    "depth_model": "(none)",
-    "draw_hands": true,
-    "draw_face": false,
-    "stick_width": 4,
-    "low": 0.2,
-    "high": 0.5,
-    "depth_resolution": 504,
-    "preview": false
-   }
+   ]
   },
   {
    "id": 408,
@@ -7679,14 +7159,7 @@
     0,
     0.6,
     -1
-   ],
-   "widgets_values_named": {
-    "control_model": "minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors · 4.2 GB",
-    "strength": 0.9,
-    "start": 0,
-    "end": 0.6,
-    "pick": -1
-   }
+   ]
   },
   {
    "id": 409,
@@ -7820,23 +7293,7 @@
     true,
     true,
     ""
-   ],
-   "widgets_values_named": {
-    "filename_prefix": "%date:yyyy-MM-dd%/PH_%date:hhmmss%_FLF_SIT_E_POSE",
-    "media_kind": "auto",
-    "image_format": "png",
-    "image_quality": 100,
-    "video_preset": "H.264 MP4 (delivery)",
-    "quality": 17,
-    "frame_rate": 24,
-    "autoplay": true,
-    "pingpong": false,
-    "loop_count": 0,
-    "trim_to_audio": false,
-    "save_metadata": true,
-    "save_output": true,
-    "ph_save_preview": ""
-   }
+   ]
   },
   {
    "id": 410,
@@ -7866,11 +7323,7 @@
    "widgets_values": [
     "",
     "POSE VIDEO -> the way from A to B\nflf_pose_sitdown_x1.mp4: the Pexels clip 11066122 at REAL speed -- 0.6 s standing, 2.0 s sitting down,\n1.8 s seated; 107 frames at 24 fps, 768x1344. Control Fit passes it through, Control Map draws pose,\ndepth and canny, the Blend makes ONE control, Apply Control (0.9, end 0.6) steers the model with it.\nModels preset; a missing one turns the node's line orange -- Download (sha256-checked).\nThe control and the two keyframes share one run: Core gives the keyframe rows an empty control row.\nThe Saves of 2b-2e play the control frames in the node and keep them as videos (templates)."
-   ],
-   "widgets_values_named": {
-    "title": "",
-    "text": "POSE VIDEO -> the way from A to B\nflf_pose_sitdown_x1.mp4: the Pexels clip 11066122 at REAL speed -- 0.6 s standing, 2.0 s sitting down,\n1.8 s seated; 107 frames at 24 fps, 768x1344. Control Fit passes it through, Control Map draws pose,\ndepth and canny, the Blend makes ONE control, Apply Control (0.9, end 0.6) steers the model with it.\nModels preset; a missing one turns the node's line orange -- Download (sha256-checked).\nThe control and the two keyframes share one run: Core gives the keyframe rows an empty control row.\nThe Saves of 2b-2e play the control frames in the node and keep them as videos (templates)."
-   }
+   ]
   },
   {
    "id": 411,
@@ -7951,19 +7404,7 @@
     0.5,
     504,
     false
-   ],
-   "widgets_values_named": {
-    "mode": "depth (Depth Anything 3)",
-    "pose_model": "sdpose_wholebody_fp16.safetensors · 1.8 GB",
-    "depth_model": "depth_anything_3_mono_large.safetensors · 1.2 GB · not installed",
-    "draw_hands": true,
-    "draw_face": false,
-    "stick_width": 4,
-    "low": 0.2,
-    "high": 0.5,
-    "depth_resolution": 504,
-    "preview": false
-   }
+   ]
   },
   {
    "id": 412,
@@ -8097,23 +7538,7 @@
     true,
     true,
     ""
-   ],
-   "widgets_values_named": {
-    "filename_prefix": "%date:yyyy-MM-dd%/PH_%date:hhmmss%_FLF_SIT_E_DEPTH",
-    "media_kind": "auto",
-    "image_format": "png",
-    "image_quality": 100,
-    "video_preset": "H.264 MP4 (delivery)",
-    "quality": 17,
-    "frame_rate": 24,
-    "autoplay": true,
-    "pingpong": false,
-    "loop_count": 0,
-    "trim_to_audio": false,
-    "save_metadata": true,
-    "save_output": true,
-    "ph_save_preview": ""
-   }
+   ]
   },
   {
    "id": 413,
@@ -8194,19 +7619,7 @@
     0.5,
     504,
     false
-   ],
-   "widgets_values_named": {
-    "mode": "canny",
-    "pose_model": "sdpose_wholebody_fp16.safetensors · 1.8 GB",
-    "depth_model": "(none)",
-    "draw_hands": true,
-    "draw_face": false,
-    "stick_width": 4,
-    "low": 0.2,
-    "high": 0.5,
-    "depth_resolution": 504,
-    "preview": false
-   }
+   ]
   },
   {
    "id": 414,
@@ -8340,23 +7753,7 @@
     true,
     true,
     ""
-   ],
-   "widgets_values_named": {
-    "filename_prefix": "%date:yyyy-MM-dd%/PH_%date:hhmmss%_FLF_SIT_E_CANNY",
-    "media_kind": "auto",
-    "image_format": "png",
-    "image_quality": 100,
-    "video_preset": "H.264 MP4 (delivery)",
-    "quality": 17,
-    "frame_rate": 24,
-    "autoplay": true,
-    "pingpong": false,
-    "loop_count": 0,
-    "trim_to_audio": false,
-    "save_metadata": true,
-    "save_output": true,
-    "ph_save_preview": ""
-   }
+   ]
   },
   {
    "id": 415,
@@ -8441,18 +7838,7 @@
     "base",
     "hold last frame",
     false
-   ],
-   "widgets_values_named": {
-    "mode_1": "over (black = clear)",
-    "opacity_1": 1,
-    "mode_2": "difference",
-    "opacity_2": 0.6,
-    "mode_3": "over (black = clear)",
-    "opacity_3": 1,
-    "length": "base",
-    "at_the_end": "hold last frame",
-    "preview": false
-   }
+   ]
   },
   {
    "id": 416,
@@ -8586,23 +7972,7 @@
     true,
     true,
     ""
-   ],
-   "widgets_values_named": {
-    "filename_prefix": "%date:yyyy-MM-dd%/PH_%date:hhmmss%_FLF_SIT_E_BLEND",
-    "media_kind": "auto",
-    "image_format": "png",
-    "image_quality": 100,
-    "video_preset": "H.264 MP4 (delivery)",
-    "quality": 17,
-    "frame_rate": 24,
-    "autoplay": true,
-    "pingpong": false,
-    "loop_count": 0,
-    "trim_to_audio": false,
-    "save_metadata": true,
-    "save_output": true,
-    "ph_save_preview": ""
-   }
+   ]
   },
   {
    "id": 417,
@@ -8814,18 +8184,7 @@
     false,
     "placeholder",
     ""
-   ],
-   "widgets_values_named": {
-    "media_ref": "",
-    "frame_load_cap": 0,
-    "frame_skip": 0,
-    "force_fps": 24,
-    "batch_config": "",
-    "proc_config": "",
-    "keep_input_fps": false,
-    "on_empty": "placeholder",
-    "ph_media_ui": ""
-   }
+   ]
   },
   {
    "id": 418,
@@ -8934,21 +8293,7 @@
     32,
     0,
     0
-   ],
-   "widgets_values_named": {
-    "target_fps": 24,
-    "source_fps": 0,
-    "start": 0,
-    "frames": 107,
-    "grid": "17n+5 (video latent grid)",
-    "at_the_end": "hold last frame",
-    "width": 768,
-    "height": 1344,
-    "size_mode": "fill (crop)",
-    "multiple": 32,
-    "block": 0,
-    "block_index": 0
-   }
+   ]
   },
   {
    "id": 419,
@@ -9035,14 +8380,7 @@
     0,
     0.6,
     -1
-   ],
-   "widgets_values_named": {
-    "control_model": "minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors · 4.2 GB",
-    "strength": 0.8,
-    "start": 0,
-    "end": 0.6,
-    "pick": -1
-   }
+   ]
   },
   {
    "id": 420,
@@ -9072,11 +8410,7 @@
    "widgets_values": [
     "",
     "REUSE A SAVED CONTROL VIDEO\nA pose, depth, canny or blended video saved in 2b-2e\nIS a control already: Media Loader -> Control Fit ->\nApply Control 'control', no Control Map in between.\n\nTo use: put the file into input, pick it in the loader,\nun-bypass the three nodes of 2f (loader, fit, the\nsecond Apply Control) and bypass the first Apply\nControl -- or keep both and lower the strengths so\nthe sum stays near 1."
-   ],
-   "widgets_values_named": {
-    "title": "",
-    "text": "REUSE A SAVED CONTROL VIDEO\nA pose, depth, canny or blended video saved in 2b-2e\nIS a control already: Media Loader -> Control Fit ->\nApply Control 'control', no Control Map in between.\n\nTo use: put the file into input, pick it in the loader,\nun-bypass the three nodes of 2f (loader, fit, the\nsecond Apply Control) and bypass the first Apply\nControl -- or keep both and lower the strengths so\nthe sum stays near 1."
-   }
+   ]
   }
  ],
  "links": [

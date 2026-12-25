@@ -99,7 +99,7 @@ try:
     # AMENDED v1585/v1587: scratch_light appended after defect_size
     _need(req[req.index("gate"):][:5] == ["gate", "defect_size", "scratch_light", "intermittency", "gate_hair"] and ds["default"] == 1.0 and ds["min"] == 0.5 and ds["max"] == 3.0,   # AMENDED v1611: five profile_* widgets after clip_line_width
           "E3 defect_size appended after gate (1.0, 0.5 .. 3)")
-    bl = open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v413.txt"), encoding="utf-8").read()
+    bl = open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v414.txt"), encoding="utf-8").read()
     _need(",defect_bank,defects,gate,defect_size,scratch_light,intermittency,gate_hair,clip_lines,clip_scuffs,clip_dust,wear_frequency,wear_strength,wear_blend,clip_line_width,profile_lines,profile_scratches,profile_specks_light,profile_specks_dark,profile_mix,damage,vary_by_seed,vary_seed,vary_amount\n" in bl, "E3 baseline line (AMENDED v1590: gate_hair; v1592: clip_*)")   # AMENDED v1611: profile_* appended   # AMENDED v1697: damage and the three vary_* fields were appended after it (v1691)
     fdef = {k: (v[1]["default"] if len(v) > 1 and "default" in v[1] else v[0][0]) for k, v in it["required"].items()
             if k not in ("image", "preset")}

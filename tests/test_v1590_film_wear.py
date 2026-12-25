@@ -190,7 +190,7 @@ _need(not np.array_equal(FD.apply(bp, only_sp, 1.0, 0.0, seed=4, frame=0), FD.ap
 fxn = open(os.path.join(NODES, "ph_fx_nodes.py"), encoding="utf-8").read()
 core = open(os.path.join(NODES, "ph_fx_core.py"), encoding="utf-8").read()
 js = open(os.path.join(ROOT, "web", "js", "ph_fx_core.js"), encoding="utf-8").read()
-bl = open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v413.txt"), encoding="utf-8").read()
+bl = open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v414.txt"), encoding="utf-8").read()
 i_int, i_gh = fxn.find('"intermittency": ("FLOAT"'), fxn.find('"gate_hair": ("FLOAT", {"default": FX.GATE_HAIR')
 _need(0 < i_int < i_gh and FX.GATE_HAIR == 0.0, "W8 gate_hair appended after intermittency, default 0")
 _need(",scratch_light,intermittency,gate_hair,clip_lines,clip_scuffs,clip_dust,wear_frequency,wear_strength,wear_blend,clip_line_width,profile_lines,profile_scratches,profile_specks_light,profile_specks_dark,profile_mix,damage,vary_by_seed,vary_seed,vary_amount\n" in bl,   # AMENDED v1592: clip_* after it   # AMENDED v1611: profile_* appended   # AMENDED v1697: damage and the three vary_* fields were appended after it (v1691)

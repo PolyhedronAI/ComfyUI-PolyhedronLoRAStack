@@ -133,7 +133,7 @@ gap = abs(sum(gaps) / len(gaps))
 _need(gap < 0.03, "C5 no light rim with clumps (rim - interior %.4f)" % gap)
 
 # C6 -- widget, presets, JS
-base_line = [l for l in open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v413.txt"), encoding="utf-8")
+base_line = [l for l in open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v414.txt"), encoding="utf-8")
              if l.startswith("ULSFilmEmulsion\t")]
 req = E.ULSFilmEmulsion.INPUT_TYPES()["required"]
 _i = E.WIDGET_ORDER.index("clumping") if "clumping" in E.WIDGET_ORDER else -1     # AMENDED v1576: 3 more follow
@@ -237,7 +237,7 @@ _need(os.path.normpath(ud).endswith(os.path.join("polyhedron", "grain_profiles")
 
 # P5 -- registration, auto mode
 init = open(os.path.join(ROOT, "__init__.py"), encoding="utf-8").read()
-ids = open(os.path.join(ROOT, "NODE_IDS_baseline_v413.txt"), encoding="utf-8").read().split()
+ids = open(os.path.join(ROOT, "NODE_IDS_baseline_v414.txt"), encoding="utf-8").read().split()
 _need('NODE_CLASS_MAPPINGS["ULSGrainExtract"]' in init and "ULSGrainExtract" in ids,
       "P5 ULSGrainExtract registered and in the NODE_IDS baseline")
 _need(G.guess_mode(plate_img) == "plate" and G.guess_mode(photo) == "photo" and G.guess_mode(vid) == "video",

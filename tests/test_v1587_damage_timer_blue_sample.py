@@ -67,7 +67,7 @@ _need(all(np.array_equal(FX.film_render(pic, st, frame=f), FX.film_render(pic, d
           for f in (0, 7, 31)), "T1 intermittency 0 = the old picture")
 _need('"intermittency": ("FLOAT", {"default": FX.INTERMITTENCY' in FXN_src and FX.INTERMITTENCY == 0.0,
       "T1 FX Film carries intermittency, default 0")
-bl = open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v413.txt"), encoding="utf-8").read()
+bl = open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v414.txt"), encoding="utf-8").read()
 _need(",defect_size,scratch_light,intermittency,gate_hair,clip_lines,clip_scuffs,clip_dust,wear_frequency,wear_strength,wear_blend,clip_line_width,profile_lines,profile_scratches,profile_specks_light,profile_specks_dark,profile_mix,damage,vary_by_seed,vary_seed,vary_amount\n" in bl, "T1 appended in the baseline (AMENDED v1590: gate_hair after it; v1592: clip_*)")   # AMENDED v1611: profile_* appended   # AMENDED v1697: damage and the three vary_* fields were appended after it (v1691)
 
 # ------------------------------------------------------------------ T2 (AMENDED v1590: the segment clock became the reel curve)

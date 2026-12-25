@@ -228,7 +228,7 @@ def s7(name="plsv1689n", patch=None):
 
 def w():
     old = "preset,fade,flicker,weave,dust,dust_size,scratches,leak,burn,loop_frames,pattern_seed,defect_bank,defects,gate,defect_size,scratch_light,intermittency,gate_hair,clip_lines,clip_scuffs,clip_dust,wear_frequency,wear_strength,wear_blend,clip_line_width,profile_lines,profile_scratches,profile_specks_light,profile_specks_dark,profile_mix,damage"
-    bl = open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v413.txt"), encoding="utf-8").read()
+    bl = open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v414.txt"), encoding="utf-8").read()
     names = re.findall(r'^ +"([a-z_]+)": \(', FXN_SRC[FXN_SRC.index("class ULSFXFilm"):FXN_SRC.index('"tracks": ("PH_TRACK"', FXN_SRC.index("class ULSFXFilm"))], re.M)
     _need("ULSFXFilm\t" + old + "," in bl and [x for x in names if x != "image"][:len(old.split(","))] == old.split(","), "W FX Film has the widgets of v1688, in their order (no new one)")   # AMENDED v1691: three fields appended, the baseline regenerated
     tip = FXN_SRC[FXN_SRC.index('"gate_hair": ("FLOAT"'):FXN_SRC.index('"clip_lines": ("FLOAT"')]

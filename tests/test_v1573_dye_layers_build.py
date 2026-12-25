@@ -44,7 +44,7 @@ def _need(cond, msg):
     print(("  ok    " if cond else "  FAIL  ") + msg)
 
 
-base_line = [l for l in open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v413.txt"), encoding="utf-8")
+base_line = [l for l in open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v414.txt"), encoding="utf-8")
              if l.startswith("ULSFilmEmulsion\t")]
 # AMENDED v1575: `clumping` is appended after `build` -- build stays right after fit_to_reference
 _need("build" in E.WIDGET_ORDER and E.WIDGET_ORDER[E.WIDGET_ORDER.index("build") - 1] == "fit_to_reference"

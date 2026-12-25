@@ -80,17 +80,7 @@
     "— select model —",
     "— select model —",
     "— select model —"
-   ],
-   "widgets_values_named": {
-    "select": 1,
-    "weight_dtype": "default",
-    "model_1": "minimax_h3_image_pruned_int8_convrot.safetensors · 19.5 GB",
-    "model_2": "— select model —",
-    "model_3": "— select model —",
-    "model_4": "— select model —",
-    "model_5": "— select model —",
-    "model_6": "— select model —"
-   }
+   ]
   },
   {
    "id": 2,
@@ -167,16 +157,7 @@
     "— none —",
     "— none —",
     "default"
-   ],
-   "widgets_values_named": {
-    "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors · 14.6 GB",
-    "type": "minimax",
-    "device": "default",
-    "clip_name_2": "— none —",
-    "clip_name_3": "— none —",
-    "clip_name_4": "— none —",
-    "weight_dtype": "default"
-   }
+   ]
   },
   {
    "id": 3,
@@ -250,11 +231,7 @@
    "widgets_values": [
     "minimax_h3_image_vae_fp16.safetensors · 1.1 GB",
     "auto"
-   ],
-   "widgets_values_named": {
-    "vae_name": "minimax_h3_image_vae_fp16.safetensors · 1.1 GB",
-    "precision": "auto"
-   }
+   ]
   },
   {
    "id": 5,
@@ -339,24 +316,7 @@
     1,
     1,
     0
-   ],
-   "widgets_values_named": {
-    "attention": "default (leave the model alone)",
-    "fallback": true,
-    "attention_first": "same as main",
-    "first_steps": 0,
-    "attention_last": "same as main",
-    "last_steps": 0,
-    "sparse_time_window": 3,
-    "sparse_sink": true,
-    "live_check": true,
-    "sparse_layer": "off",
-    "veda_predictor": "(put a Veda predictor into models/veda)",
-    "veda_keep": "32",
-    "ff_chunks": 1,
-    "head_chunks": 1,
-    "tst_tau": 0
-   }
+   ]
   },
   {
    "id": 6,
@@ -380,11 +340,7 @@
    "widgets_values": [
     "",
     "The negative is kept, not wired\n\nThe CLIP Text Encode carries a short negative (ANATOMY, IMAGE, SCENE).\n\nThe model runs at CFG 1: the sampler reads the positive only, a negative\nhas nothing to push against. So the Sampler's negative pin is left open\non purpose -- unwired it is the zeroed positive -- and the CLIP Text\nEncode does not encode the negative text at all (no extra pass).\n\nTo use the negative: raise cfg above 1 and wire the CLIP Text Encode's\nnegative to the Sampler's negative."
-   ],
-   "widgets_values_named": {
-    "title": "",
-    "text": "The negative is kept, not wired\n\nThe CLIP Text Encode carries a short negative (ANATOMY, IMAGE, SCENE).\n\nThe model runs at CFG 1: the sampler reads the positive only, a negative\nhas nothing to push against. So the Sampler's negative pin is left open\non purpose -- unwired it is the zeroed positive -- and the CLIP Text\nEncode does not encode the negative text at all (no extra pass).\n\nTo use the negative: raise cfg above 1 and wire the CLIP Text Encode's\nnegative to the Sampler's negative."
-   }
+   ]
   },
   {
    "id": 7,
@@ -409,11 +365,7 @@
    "widgets_values": [
     "H3 IMAGE FOX -- no LoRAs",
     "H3 IMAGE FOX -- no LoRAs (Polyhedron Suite v407)\n\nMiniMax H3 Image int8, 3200 x 2560 (8 MP), seed 2094697662 fixed.\n\nBlank picture MID GREY 0-0.25 (Image Reference): the prompt is encoded together with an empty grey picture for the first part of the run, then as text only. The window is read on the model's own sigma grid (sigma >= 0.9275): the first 2 of its 6 native steps, but steps 1-4 of 8 on the curve used here. The Sampler prints the real steps in the console. The effect depends on the motif -- switch blank_picture off for an A/B.\n\nSampling: euler on an 8-step curve (1, .931506, .839236, .703462, .5, .296538, .160764, .068494, 0) shifted 12, cfg 1. No LoRA, no accelerator -- the look comes from the curve.\n\nRefine: Power Upscale with its own curve 1, 0.08, 0 on sigmas, denoise 0.16 -> 2 steps.\nUpscale: Power Upscale, refine OFF -- no model pass: ESRGAN 4x Universal Neutral, then lanczos 0.65 = 2080 x 1664.\nClarity: Filter, sharpen masked to edges 0.35 (masking 0.7).\n\nModels: minimax_h3_image_pruned_int8_convrot, text encoder qwen3vl_32b_minimax_h3_nvfp4_awq, image VAE minimax_h3_image_vae_fp16, upscaler 4x_UniversalUpscalerV2-Neutral_115000_swaG. The loaders find them in any sub folder."
-   ],
-   "widgets_values_named": {
-    "title": "H3 IMAGE FOX -- no LoRAs",
-    "text": "H3 IMAGE FOX -- no LoRAs (Polyhedron Suite v407)\n\nMiniMax H3 Image int8, 3200 x 2560 (8 MP), seed 2094697662 fixed.\n\nBlank picture MID GREY 0-0.25 (Image Reference): the prompt is encoded together with an empty grey picture for the first part of the run, then as text only. The window is read on the model's own sigma grid (sigma >= 0.9275): the first 2 of its 6 native steps, but steps 1-4 of 8 on the curve used here. The Sampler prints the real steps in the console. The effect depends on the motif -- switch blank_picture off for an A/B.\n\nSampling: euler on an 8-step curve (1, .931506, .839236, .703462, .5, .296538, .160764, .068494, 0) shifted 12, cfg 1. No LoRA, no accelerator -- the look comes from the curve.\n\nRefine: Power Upscale with its own curve 1, 0.08, 0 on sigmas, denoise 0.16 -> 2 steps.\nUpscale: Power Upscale, refine OFF -- no model pass: ESRGAN 4x Universal Neutral, then lanczos 0.65 = 2080 x 1664.\nClarity: Filter, sharpen masked to edges 0.35 (masking 0.7).\n\nModels: minimax_h3_image_pruned_int8_convrot, text encoder qwen3vl_32b_minimax_h3_nvfp4_awq, image VAE minimax_h3_image_vae_fp16, upscaler 4x_UniversalUpscalerV2-Neutral_115000_swaG. The loaders find them in any sub folder."
-   }
+   ]
   },
   {
    "id": 8,
@@ -618,19 +570,7 @@
     "fixed",
     1,
     0
-   ],
-   "widgets_values_named": {
-    "latent_type": "MiniMax H3 Image (24ch, one frame)",
-    "width": 3200,
-    "height": 2560,
-    "length": 81,
-    "batch_size": 1,
-    "noise_type": "zeros",
-    "noise_seed": 0,
-    "control_after_generate": "fixed",
-    "noise_strength": 1,
-    "duration_seconds": 0
-   }
+   ]
   },
   {
    "id": 9,
@@ -713,18 +653,7 @@
     1,
     null,
     null
-   ],
-   "widgets_values_named": {
-    "seed": 2094697662,
-    "control_after_generate": "fixed",
-    "noise_type": "gaussian",
-    "noise_strength": 1,
-    "preview_width": 64,
-    "preview_height": 64,
-    "noise_character": 1,
-    "🎲 Roll": null,
-    "↺ Reuse last": null
-   }
+   ]
   },
   {
    "id": 10,
@@ -877,22 +806,6 @@
     "append",
     "//"
    ],
-   "widgets_values_named": {
-    "segments": 2,
-    "pos_1": "// LOOK\nA photorealistic wildlife photograph, completely free of the plastic look of AI images and the artificial feel of CG rendering. It looks as if it were taken on location with a long telephoto lens at snow height, with real optics and natural colour, a realistic exposure and fine detail in the fur and in the snow. The background is softly out of focus.\n\n// SCENE\nA wide, calm clearing in a northern pine forest on a quiet winter evening. Deep fresh snow lies in soft rounded drifts, untouched except for one neat line of small paw prints that leads from the left edge of the frame to the fox. Tall dark pine trunks stand around the clearing on both sides, with heavy snow resting on their lower branches. A faint haze of fog hangs between the trees in the distance, so the far trunks fade into a pale blue-grey.\n\n// LIGHT\nA low, warm golden-hour sun shines from the left between the trunks and lays long blue tree shadows diagonally across the snow. The warmth stays in the sunlit snow crust, in the fog where the sunbeams pass through it and in a bright warm rim light along the fox's back, ears and tail. The shadow side of the animal is filled with cool, soft light bouncing up from the snow. Natural light only.\n\n// CAMERA\nA wide landscape frame at snow height. The fox stands in the middle third of the frame in a three-quarter view, its body turned to the right and its head turned toward the camera. The whole animal and its line of paw prints are in the picture, with snow all around it.",
-    "pos_2": "// SUBJECT\nA single adult red fox, a lean, healthy wild animal in its thick winter coat: rich rusty orange fur on the back and flanks, a clean white chest and throat, black legs sinking into the snow up to the wrists, the black backs of its ears and frosted whiskers. Its long bushy tail with a white tip rests on the snow. It is alert, its ears pointed forward, and its breath shows as a small cloud of steam in the cold air. A few fine snowflakes drift down through the sunlight and settle on its fur.\n\n// FACE\nIts face is lit cleanly by the low sun. The amber eyes are clear and bright, with one small sharp catchlight in each eye, and the focus is sharp on the eyes and on the fur of the face.\n\n// FINISH\nAuthentic shallow depth of field with optical bokeh in the background. Extremely subtle natural film grain, no signs of sharpening, HDR processing or AI retouching. No text, letters or numbers in the picture.",
-    "pos_3": "",
-    "pos_4": "",
-    "pos_5": "",
-    "pos_6": "",
-    "use_negative": true,
-    "neg_1": "// ANATOMY\nbad anatomy, deformed animal, extra legs, missing legs, fused legs, extra tail, two tails, extra ears, distorted snout, cartoon fox, plush toy,\n// IMAGE\nblurry, out of focus, low quality, jpeg artifacts, oversaturated, overexposed, underexposed, washed out, heavy noise, watermark, text, subtitles, logo, signature, frame border,\n// SCENE\nsummer, green grass, bare ground, rain, city, buildings, people, dog",
-    "separator": "comma",
-    "strip_comments": true,
-    "strip_newlines": true,
-    "external_mode": "append",
-    "comment_markers": "//"
-   },
    "pls_field_heights": {
     "pos_1": 368,
     "pos_2": 590,
@@ -1165,18 +1078,7 @@
     "mid grey",
     0,
     0.25
-   ],
-   "widgets_values_named": {
-    "prompt": "",
-    "negative_prompt": "",
-    "family": "auto",
-    "ref_size": 1024,
-    "inpaint_grow": 16,
-    "inpaint_feather": 8,
-    "blank_picture": "mid grey",
-    "blank_start": 0,
-    "blank_end": 0.25
-   }
+   ]
   },
   {
    "id": 32,
@@ -1376,30 +1278,7 @@
     "same as high",
     -1,
     0
-   ],
-   "widgets_values_named": {
-    "dual_moe": false,
-    "boundary": 0.875,
-    "handoff_mode": "Continuous",
-    "seed": 2094697662,
-    "control_after_generate": "fixed",
-    "steps": 8,
-    "cfg": 1,
-    "cfg_low": 1,
-    "sampler_name": "euler",
-    "sampler_low": "same as high",
-    "scheduler": "simple",
-    "scheduler_low": "same as high",
-    "sigma_shift": 0,
-    "sigma_shift_low": -1,
-    "sigma_shift_audio": 0,
-    "denoise": 1,
-    "add_noise": true,
-    "start_at_step": 0,
-    "end_at_step": 10000,
-    "return_with_leftover_noise": false,
-    "preview_mode": "Still · ComfyUI"
-   }
+   ]
   },
   {
    "id": 33,
@@ -1532,17 +1411,7 @@
     8,
     true,
     "auto"
-   ],
-   "widgets_values_named": {
-    "mode": "decode",
-    "tiling": "auto",
-    "tile_size": 512,
-    "tile_overlap": 64,
-    "temporal_size": 64,
-    "temporal_overlap": 8,
-    "mute_staging_logs": true,
-    "h3_still_fix": "auto"
-   }
+   ]
   },
   {
    "id": 34,
@@ -1680,24 +1549,7 @@
     true,
     "white = transparent (Load Image -- default)",
     ""
-   ],
-   "widgets_values_named": {
-    "filename_prefix": "%date:yyyy-MM-dd%/PH_%date:hhmmss%_H3IMAGE_FOX_8MP",
-    "media_kind": "image",
-    "image_format": "png",
-    "image_quality": 100,
-    "video_preset": "H.264 MP4 (delivery)",
-    "quality": 17,
-    "frame_rate": 24,
-    "autoplay": false,
-    "pingpong": false,
-    "loop_count": 0,
-    "trim_to_audio": false,
-    "save_metadata": true,
-    "save_output": true,
-    "mask_polarity": "white = transparent (Load Image -- default)",
-    "ph_save_preview": ""
-   }
+   ]
   },
   {
    "id": 41,
@@ -1760,13 +1612,7 @@
     12,
     true,
     "hyperflow_8step_h3_raw"
-   ],
-   "widgets_values_named": {
-    "sigmas_text": "1, 0.931506, 0.839236, 0.703462, 0.5, 0.296538, 0.160764, 0.068494, 0",
-    "shift": 12,
-    "enforce_terminal_zero": true,
-    "preset": "hyperflow_8step_h3_raw"
-   }
+   ]
   },
   {
    "id": 45,
@@ -1824,13 +1670,7 @@
     1,
     true,
     "custom"
-   ],
-   "widgets_values_named": {
-    "sigmas_text": "1, 0.08, 0",
-    "shift": 1,
-    "enforce_terminal_zero": true,
-    "preset": "custom"
-   }
+   ]
   },
   {
    "id": 46,
@@ -2091,46 +1931,7 @@
     "after refine",
     "",
     ""
-   ],
-   "widgets_values_named": {
-    "dual_moe": false,
-    "upscale_by": 1,
-    "upscale_by_low": 1.3,
-    "final_upscale_by": 1,
-    "denoise": 0.16,
-    "denoise_low": 0.25,
-    "steps": 1,
-    "steps_low": 5,
-    "cfg": 1,
-    "cfg_low": 1.9,
-    "seed": 2094697662,
-    "control_after_generate": "fixed",
-    "sampler_name": "euler",
-    "sampler_low": "same as high",
-    "scheduler": "sgm_uniform",
-    "scheduler_low": "same as high",
-    "tile_size": 1792,
-    "tile_overlap": 64,
-    "sigma_shift": 0,
-    "sigma_shift_low": -1,
-    "result_preview": true,
-    "process_preview": "latent2rgb",
-    "mute_staging_logs": true,
-    "resize_method": "lanczos (gpu)",
-    "per_batch": 8,
-    "vae_tiling": "Off",
-    "pixel_stage": "fit only",
-    "refine_order": "after pixel",
-    "audio_stream": "keep",
-    "pixel_speed": "off",
-    "restore_color": "lab",
-    "restore_overlap": 1,
-    "restore_frames": 0,
-    "restore_model": "off",
-    "restore_order": "after refine",
-    "pls_pu_result": "",
-    "pls_pu_process": ""
-   }
+   ]
   },
   {
    "id": 47,
@@ -2268,24 +2069,7 @@
     true,
     "white = transparent (Load Image -- default)",
     ""
-   ],
-   "widgets_values_named": {
-    "filename_prefix": "%date:yyyy-MM-dd%/PH_%date:hhmmss%_H3IMAGE_FOX_REFINED",
-    "media_kind": "image",
-    "image_format": "png",
-    "image_quality": 100,
-    "video_preset": "H.264 MP4 (delivery)",
-    "quality": 17,
-    "frame_rate": 24,
-    "autoplay": false,
-    "pingpong": false,
-    "loop_count": 0,
-    "trim_to_audio": false,
-    "save_metadata": true,
-    "save_output": true,
-    "mask_polarity": "white = transparent (Load Image -- default)",
-    "ph_save_preview": ""
-   }
+   ]
   },
   {
    "id": 48,
@@ -2340,10 +2124,7 @@
    },
    "widgets_values": [
     "4x_UniversalUpscalerV2-Neutral_115000_swaG.pth · 64 MB"
-   ],
-   "widgets_values_named": {
-    "model_name": "4x_UniversalUpscalerV2-Neutral_115000_swaG.pth · 64 MB"
-   }
+   ]
   },
   {
    "id": 49,
@@ -2604,46 +2385,7 @@
     "after refine",
     "",
     ""
-   ],
-   "widgets_values_named": {
-    "dual_moe": false,
-    "upscale_by": 1,
-    "upscale_by_low": 1.3,
-    "final_upscale_by": 0.65,
-    "denoise": 0.16,
-    "denoise_low": 0.25,
-    "steps": 1,
-    "steps_low": 5,
-    "cfg": 1,
-    "cfg_low": 1.9,
-    "seed": 2094697662,
-    "control_after_generate": "fixed",
-    "sampler_name": "euler",
-    "sampler_low": "same as high",
-    "scheduler": "sgm_uniform",
-    "scheduler_low": "same as high",
-    "tile_size": 1792,
-    "tile_overlap": 64,
-    "sigma_shift": 0,
-    "sigma_shift_low": -1,
-    "result_preview": true,
-    "process_preview": "latent2rgb",
-    "mute_staging_logs": true,
-    "resize_method": "lanczos (gpu)",
-    "per_batch": 8,
-    "vae_tiling": "Off",
-    "pixel_stage": "model + fit",
-    "refine_order": "off",
-    "audio_stream": "keep",
-    "pixel_speed": "off",
-    "restore_color": "lab",
-    "restore_overlap": 1,
-    "restore_frames": 0,
-    "restore_model": "off",
-    "restore_order": "after refine",
-    "pls_pu_result": "",
-    "pls_pu_process": ""
-   }
+   ]
   },
   {
    "id": 50,
@@ -2781,24 +2523,7 @@
     true,
     "white = transparent (Load Image -- default)",
     ""
-   ],
-   "widgets_values_named": {
-    "filename_prefix": "%date:yyyy-MM-dd%/PH_%date:hhmmss%_H3IMAGE_FOX_FINAL",
-    "media_kind": "image",
-    "image_format": "png",
-    "image_quality": 100,
-    "video_preset": "H.264 MP4 (delivery)",
-    "quality": 17,
-    "frame_rate": 24,
-    "autoplay": false,
-    "pingpong": false,
-    "loop_count": 0,
-    "trim_to_audio": false,
-    "save_metadata": true,
-    "save_output": true,
-    "mask_polarity": "white = transparent (Load Image -- default)",
-    "ph_save_preview": ""
-   }
+   ]
   },
   {
    "id": 51,
@@ -2919,34 +2644,7 @@
     32,
     0,
     0.7
-   ],
-   "widgets_values_named": {
-    "exposure": 0,
-    "temperature": 0,
-    "tint": 0,
-    "contrast": 0,
-    "gamma": 1,
-    "shadows": 0,
-    "highlights": 0,
-    "saturation": 0,
-    "vibrance": 0,
-    "hue_shift": 0,
-    "lut_name": "none",
-    "lut_strength": 1,
-    "sharpen_amount": 0.35,
-    "sharpen_radius": 1.1,
-    "preset": "none",
-    "auto_mode": "off",
-    "sharpen_threshold": 3,
-    "detail_amount": 1,
-    "harmonize": "auto",
-    "harmonize_amount": 1,
-    "harmonize_ring": 8,
-    "harmonize_tone": "colour and light",
-    "harmonize_seam": 32,
-    "harmonize_window": 0,
-    "sharpen_masking": 0.7
-   }
+   ]
   },
   {
    "id": 52,
@@ -3084,24 +2782,7 @@
     true,
     "white = transparent (Load Image -- default)",
     ""
-   ],
-   "widgets_values_named": {
-    "filename_prefix": "%date:yyyy-MM-dd%/PH_%date:hhmmss%_H3IMAGE_FOX_FINAL_CLARITY035",
-    "media_kind": "image",
-    "image_format": "png",
-    "image_quality": 100,
-    "video_preset": "H.264 MP4 (delivery)",
-    "quality": 17,
-    "frame_rate": 24,
-    "autoplay": false,
-    "pingpong": false,
-    "loop_count": 0,
-    "trim_to_audio": false,
-    "save_metadata": true,
-    "save_output": true,
-    "mask_polarity": "white = transparent (Load Image -- default)",
-    "ph_save_preview": ""
-   }
+   ]
   }
  ],
  "links": [
