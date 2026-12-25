@@ -57,8 +57,9 @@ def main():
     # view (Stack, Engine, CLIP Text Encode, Filter, Int, Load CLIP/Model/VAE);
     # the internal tree counts 11 / 9 with its six internal-only nodes.
     # v376 (internal v959): AnySwitch x2 gained a view -> 4 / 10.
-    check(len(usable) == 4 and len(painted & views) == 10,
-          "C  today: 4 measured usable, 10 with a view (%d / %d)" % (len(usable), len(painted & views)))
+    # v413: FX Film joins the measured-usable ones -> 5 / 10.
+    check(len(usable) == 5 and len(painted & views) == 10,
+          "C  today: 5 measured usable, 10 with a view (%d / %d)" % (len(usable), len(painted & views)))
     code = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
     code = re.sub(r"^\s*//.*$", "", code, flags=re.M)
     check(re.search(r"if\s*\(\s*n\._ulsDomPanel\s*\|\|\s*VUE_USABLE\.has\(t\)\s*\)\s*\{\s*dropNotice\(n\);\s*continue;", code)

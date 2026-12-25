@@ -174,8 +174,8 @@ MUT = [
     ("core", "nested group is a rival", "return !containsRect(b, tb) && !containsRect(tb, b);", "return true;"),
     ("title", "Fit adds the bar for nothing", "if (any && this._size && isPhGroup(this)) this._size[1] += BAR_H;",
      "if (this._size && isPhGroup(this)) this._size[1] += BAR_H;"),
-    ("switch", "hidden ignored", "return readingOrder(phOnly(groups)).filter((r) => !skip.has(String(r.group.id)));",
-     "return readingOrder(phOnly(groups));"),
+    ("switch", "hidden ignored", "return byNumber(readingOrder(phOnly(groups))).filter((r) => !skip.has(String(r.group.id)));",
+     "return byNumber(readingOrder(phOnly(groups)));"),
     ("switch", "core groups listed", "return (groups || []).filter(isPhGroup);", "return groups || [];"),
     ("switch", "one at a time ignored", "if (on && oneAtATime) {", "if (false) {"),
 ]

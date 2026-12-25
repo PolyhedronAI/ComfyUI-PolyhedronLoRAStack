@@ -56,11 +56,6 @@ def _to_tensor_with_zero(sigs_np):
     return torch.tensor(np.concatenate([sigs_np, [0.0]]), dtype=torch.float32)
 
 
-def _finalize(sigs, smax, smin):
-    """Convenience: raw + tensor with zero (back-compat)."""
-    return _to_tensor_with_zero(_finalize_raw(sigs, smax, smin))
-
-
 # ---------------------------------------------------------------------------
 # Sigma schedule implementations (RAW — return numpy arrays without terminal 0)
 # ---------------------------------------------------------------------------

@@ -245,6 +245,134 @@ async def handle_install(request):
     return web.json_response({"ok": True, "path": path})
 
 
+# ---- v413: the model list of Polyhedron Models. PAGES: files the pack knows a page for -- opened, never fetched
+PAGES = {
+    "4x_NMKD-Siax_200k.pth": {
+        "folder": "upscale_models", "label": "ESRGAN 4x NMKD-Siax 200k", "bytes": 0, "size_text": "64 MB",
+        "page": "https://huggingface.co/gemasai/4x_NMKD-Siax_200k", "license": "community model (see its page)",
+        "note": "Polyhedron Load Upscale Model / Power Upscale -- a .pth, download it on its page"},
+    "4x_UniversalUpscalerV2-Neutral_115000_swaG.pth": {
+        "folder": "upscale_models", "label": "ESRGAN 4x UniversalUpscalerV2 Neutral", "bytes": 0, "size_text": "64 MB",
+        "page": "https://huggingface.co/uwg/upscaler", "license": "community model (see its page)",
+        "note": "Polyhedron Load Upscale Model / Power Upscale -- a .pth, download it on its page"},
+}
+
+
+_SKIP_FOLDERS = ("custom_nodes", "configs")
+_USER_PAGE = re.compile(r"^https://[^\s]+$", re.I)   # v1270: a user's page -- https only, opened in the browser
+
+
+def _find_anywhere(name):
+    """A file the door does not know: the first ComfyUI model folder that lists it (full relative name first, then
+    the bare file name) -> (folder, path) or ("", ""). Uses ComfyUI's own (cached) folder lists -- no walk."""
+    try:
+        import folder_paths as FP
+    except Exception:
+        return "", ""
+    want = str(name).replace("\\", "/")
+    base = want.rsplit("/", 1)[-1]
+    for folder in list(getattr(FP, "folder_names_and_paths", {}) or {}):
+        if folder in _SKIP_FOLDERS:
+            continue
+        try:
+            files = FP.get_filename_list(folder)
+        except Exception:
+            continue
+        for f in files:
+            g = str(f).replace("\\", "/")
+            if g == want or g.rsplit("/", 1)[-1] == base:
+                try:
+                    return folder, FP.get_full_path(folder, f) or ""
+                except Exception:
+                    return folder, ""
+    return "", ""
+
+
+def _tae_entry(name):
+    try:
+        try:
+            from . import uls_sampler as S
+        except ImportError:
+            import uls_sampler as S
+        st = S.tae_status(name)
+    except Exception:
+        return None
+    return {"name": st["file"], "title": "Preview decoder " + st["name"], "kind": "tae", "tae": st["name"],
+            "folder": "vae_approx", "installed": bool(st["found"]), "path": st["path"],
+            "bytes": int(st["size"] or 0), "size": fmt_bytes(st["size"]) if st["size"] else "",
+            "downloadable": bool(st["downloadable"]), "page": "https://" + st["source"].split(",")[0].split(" ")[0]
+            if st.get("source") else "", "license": (st.get("source") or "").split("(")[-1].rstrip(")")
+            if "(" in (st.get("source") or "") else "", "note": "Polyhedron Sampler preview", "dir": "models/vae_approx"}
+
+
+def workflow_lookup(items):
+    """[{name, kind?}] -> one entry per file for the Note's model list. Disk only, no network.
+    kind "tae" = a sampler preview decoder; anything else is looked up in the door, then in PAGES, then on disk."""
+    _merge_rife()
+    out, seen = [], set()
+    for it in items or []:
+        raw = str((it or {}).get("name") or "").strip()
+        if not raw or raw in seen:
+            continue
+        seen.add(raw)
+        if (it or {}).get("kind") == "tae":
+            e = _tae_entry(raw)
+            if e:
+                out.append(e)
+            continue
+        base = raw.replace("\\", "/").rsplit("/", 1)[-1]
+        spec = REGISTRY.get(base)
+        if spec is not None:
+            path = local_path(base)        # the door's own folder only: a file in another folder is not what its loader reads
+            out.append({"name": base, "title": spec["label"], "kind": "door", "set": spec["set"],
+                        "folder": spec["folder"], "installed": bool(path), "path": path or "",
+                        "bytes": spec["bytes"], "size": fmt_bytes(spec["bytes"]), "downloadable": True,
+                        "page": spec.get("page", ""), "license": spec.get("license", ""), "note": spec["note"],
+                        "dir": PW.primary_dir(spec["folder"])})
+            continue
+        page = PAGES.get(base)
+        user_page = str((it or {}).get("page") or "").strip()
+        if page is None and _USER_PAGE.match(user_page):
+            # v1270: a page from the user's own line on Polyhedron Models -- OPENED, never fetched
+            page = {"folder": "", "label": base, "size_text": "", "page": user_page, "license": "",
+                    "note": "page from your line -- download it there"}
+        folder, path = _find_anywhere(raw)
+        size = ""
+        if path:
+            try:
+                size = fmt_bytes(os.path.getsize(path))
+            except OSError:
+                size = ""
+        if page is not None:
+            out.append({"name": base, "title": page["label"], "kind": "page", "folder": page["folder"] or folder,
+                        "installed": bool(path), "path": path, "bytes": 0, "size": size or page["size_text"],
+                        "downloadable": False, "page": page["page"], "license": page["license"],
+                        "note": page["note"], "dir": PW.primary_dir(page["folder"]) if page["folder"] else ""})
+            continue
+        out.append({"name": base, "title": base, "kind": "unknown", "folder": folder, "installed": bool(path),
+                    "path": path, "bytes": 0, "size": size, "downloadable": False, "page": "", "license": "",
+                    "note": "not in the pack's list -- place it by hand", "dir": ""})
+    return out
+
+
+async def handle_workflow(request):
+    """POST {items: [{name, kind?}]} -> {ok, models: [...]} -- the Note's model list (disk only, off the loop)."""
+    import asyncio
+    from aiohttp import web
+    try:
+        data = await request.json()
+    except Exception:
+        data = {}
+    items = data.get("items") if isinstance(data, dict) else None
+    if not isinstance(items, list):
+        return web.json_response({"ok": False, "error": "items required"}, status=400)
+
+    def _run():
+        with PW.cached_finds():
+            return workflow_lookup(items[:200])
+    return web.json_response({"ok": True, "models": await asyncio.to_thread(_run)})
+
+
 def register_weights_routes():
     """GET /pls/weights/status, POST /pls/weights/install (bare + /api)."""
     try:
@@ -255,7 +383,8 @@ def register_weights_routes():
         return 0
     n = 0
     for method, path, fn in (("GET", "/pls/weights/status", handle_status),
-                             ("POST", "/pls/weights/install", handle_install)):
+                             ("POST", "/pls/weights/install", handle_install),
+                             ("POST", "/pls/weights/workflow", handle_workflow)):
         for p in (path, "/api" + path):
             try:
                 app.router.add_route(method, p, fn)

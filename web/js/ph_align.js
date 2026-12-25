@@ -44,6 +44,7 @@
 import { app } from "../../scripts/app.js";
 import { boundsOf, containsRect, setPhGroup, isPhGroup } from "./ph_groups_core.js";
 import { addSuiteBadge, patchFrontendDef } from "./ph_group_switch.js";
+import { registerPaintedView } from "./ph_painted_view.js";
 
 export const ALIGN_TYPE = "PolyhedronAlign";
 export const ALIGN_TITLE = "\u2B21 Polyhedron Align";
@@ -716,6 +717,9 @@ export function makeAlignClass(LG) {
         + "a group moves with everything inside it. Frontend only, never runs.";
     return AlignNode;
 }
+
+// v1716: its body under Nodes 2.0 (ph_painted_view.js)
+registerPaintedView(ALIGN_TYPE, "ph_align_view", () => 52, (node) => [barOn(node), node.mode, readParked()].join());
 
 app.registerExtension({
     name: "polyhedron.align",

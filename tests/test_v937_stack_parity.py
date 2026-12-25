@@ -168,12 +168,12 @@ def main():
     check(r["after_cb"] == ["3", "7"], "R  the onChange redraws the panel (%s)" % r["after_cb"])
     check(r["conflict"][1] == ["uls-dom-obadge conflict", "!"],
           "R  a flashing conflict shows the red '!'")
-    check(r["rwarn"] == ["ROWMSG"] and r["rwarn_rows"] == [[], ["ROWMSG"], []],
-          "R  the row warning sits on ITS row, message as tooltip (%s)" % r["rwarn_rows"])
-    check(r["gwarn"] == [["uls-dom-gwarn warn", "GLOBALMSG"], ["uls-dom-gwarn", "INFOMSG"]],
-          "R  global warnings under the list, warn vs info (%s)" % r["gwarn"])
-    check(r["conf_calls"] and all(n == 3 for n in r["conf_calls"]),
-          "R  the warnings come from the SHARED checkConflicts over the node's rows")
+    # AMENDED v1589: the conflict warnings are gone (an unmeasured heuristic of the first build; its painted marker
+    # covered the weight stepper). Even with a conflict list on offer the panel shows none and never asks for one.
+    check(r["rwarn"] == [] and r["rwarn_rows"] == [[], [], []],
+          "R  no row warning on any row (%s)" % r["rwarn_rows"])
+    check(r["gwarn"] == [], "R  no global warning under the list (%s)" % r["gwarn"])
+    check(not r["conf_calls"], "R  the panel never asks for conflicts (%s)" % r["conf_calls"])
     check(r["tip"] == "Weight / CLIP Strength\nClick: model weight.  Shift+Click: set a per-LoRA\nx",
           "R  the weight-header explainer is the SHARED lines, joined")
     check(r["flat_badges"] == 0, "R  flat mode: no order badge (as in the painted pill)")
@@ -200,9 +200,10 @@ def main():
     m = re.search(r"export\s*\{([^}]*)\}", node)
     block = re.sub(r"//[^\n]*", "", m.group(1) if m else "")   # comments are not names
     exported = {x.strip() for x in block.replace("\n", " ").split(",")}
-    for name in ("insertRowTrigger", "openStackOrderInput", "checkConflicts",
-                 "WEIGHT_HDR_TIP_LINES"):
+    for name in ("insertRowTrigger", "openStackOrderInput", "WEIGHT_HDR_TIP_LINES"):
         check(name in exported, "S  uls_node.js exports %s" % name)
+    check("checkConflicts" not in exported and "checkConflicts" not in nc,
+          "S  v1589: checkConflicts is gone from uls_node.js")
     dc = code_only(dom)
     for bad in ("deriveTriggers", "insertTriggerAtCursor", "Stack Order",
                 "Two style LoRAs", "Total weight sum", "Shift+Click"):

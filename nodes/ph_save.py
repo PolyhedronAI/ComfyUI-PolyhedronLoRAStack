@@ -371,7 +371,7 @@ class ULSSave:
              image=None, video=None, audio=None, mask=None, keypoints=None,
              prompt=None, extra_pnginfo=None, skeleton=None):
         # v1298: the date tokens are resolved ONCE for the whole save -- every file of it carries the same time
-        filename_prefix = U.freeze_date_tokens(filename_prefix)
+        filename_prefix = U.freeze_date_tokens(U.expand_run(filename_prefix, prompt))      # v1551: %run%
         # v1218: keypoints ride beside the media -- or alone (then only the JSON is written). v1298: beside media
         # they are written AFTER it and take the media file's own name (<media name>_keypoints.json): the same stem
         # and the same counter (the JSON written first used to take a counter of its own).
@@ -887,7 +887,11 @@ class ULSSave:
 
     def _write_pyav(self, frames, mask, audio_dict, p, fps, quality, path):
         """The pro-master encoder on ComfyUI's bundled PyAV. 10-bit pix_fmts get a
-        16-bit intermediate; intra presets force GOP=1. Audio mux is defensive."""
+        16-bit intermediate; intra presets force GOP=1. Audio mux is defensive.
+        v1584: the audio stream is created BEFORE the first packet (a container writes its header with the
+        first mux -- a stream added later never made it in: every PyAV preset came out silent), its frames
+        carry a time base, libopus gets a rate it accepts, HEVC in MP4/MOV is tagged hvc1 (the tag
+        Windows Explorer and Apple players thumbnail and play) and the BT.709 colour tags are written."""
         import av
         msk = _mask_frames(_to_np(mask), int(frames.shape[0]))
         alpha = mask is not None and p.get("alpha")
@@ -904,6 +908,25 @@ class ULSSave:
             if p.get("intra"):
                 opts["g"] = "1"                         # every frame a keyframe
             vstream.options = opts
+            tag = U.video_codec_tag(p)
+            if tag:
+                try:
+                    vstream.codec_tag = tag
+                except Exception as e:  # pragma: no cover -- an old PyAV: keep the default tag
+                    print(f"[PLS] Save: codec tag {tag} not set ({e!r}).")
+            if U.wants_bt709_tags(p):
+                cc = vstream.codec_context
+                for attr, val in (("color_primaries", 1), ("color_trc", 1), ("colorspace", 1), ("color_range", 1)):
+                    try:
+                        setattr(cc, attr, val)          # 1 = BT.709 / MPEG (limited) range
+                    except Exception:  # pragma: no cover
+                        pass
+            astream = None
+            if audio_dict is not None and p.get("acodec") and self._audio_encoder_ok(audio_dict, p["acodec"]):
+                try:
+                    astream = self._add_audio_stream(container, audio_dict, p["acodec"])
+                except Exception as e:  # pragma: no cover -- never lose the video
+                    print(f"[PLS] Save: audio stream not created ({e!r}); video written silent.")
 
             scale = 65535.0 if ten else 255.0
             dt = np.uint16 if ten else np.uint8
@@ -929,13 +952,13 @@ class ULSSave:
                 _enc.tick()
             _enc.__exit__(None, None, None)
             with _blocking("Save", "save:finalize:%s" % p["vcodec"], size=_n * _mp,
-                           what="flush encoder" + (" + audio mux" if audio_dict is not None and p.get("acodec") else "")):
+                           what="flush encoder" + (" + audio mux" if astream is not None else "")):
                 for pkt in vstream.encode():                # flush video
                     container.mux(pkt)
 
-                if audio_dict is not None and p.get("acodec"):
+                if astream is not None:
                     try:
-                        self._mux_audio_pyav(container, audio_dict, p["acodec"])
+                        self._encode_audio(container, astream, audio_dict)
                     except Exception as e:  # pragma: no cover -- never lose the video
                         print(f"[PLS] Save: audio mux skipped ({e!r}); video written silent.")
         finally:
@@ -947,28 +970,69 @@ class ULSSave:
             # only the WRITE path - the one whose corpses stay on disk - did not.
             container.close()
 
-    def _mux_audio_pyav(self, container, audio_dict, acodec):
-        """Encode the AUDIO dict {waveform:[1,C,S],sample_rate} as a track and mux."""
-        import av
+    @staticmethod
+    def _audio_np(audio_dict):
         wav = audio_dict["waveform"]
         if hasattr(wav, "cpu"):
             wav = wav.cpu().numpy()
         wav = np.asarray(wav, dtype=np.float32)
         if wav.ndim == 3:
             wav = wav[0]                            # [C,S]
-        ch = int(wav.shape[0])
-        sr = int(audio_dict["sample_rate"])
-        astream = container.add_stream(acodec, rate=sr)
-        layout = "stereo" if ch >= 2 else "mono"
-        frame = av.AudioFrame.from_ndarray(
-            np.ascontiguousarray(wav[:2] if ch > 2 else wav), format="fltp", layout=layout)
+        return np.ascontiguousarray(wav[:2] if wav.shape[0] > 2 else wav), int(audio_dict["sample_rate"])
+
+    def _add_audio_stream(self, container, audio_dict, acodec):
+        """v1584: the audio stream, created before the first packet is muxed."""
+        wav, sr = self._audio_np(audio_dict)
+        astream = container.add_stream(acodec, rate=U.audio_out_rate(acodec, sr))
+        try:
+            astream.layout = "stereo" if wav.shape[0] >= 2 else "mono"
+        except Exception:  # pragma: no cover
+            pass
+        return astream
+
+    def _audio_encoder_ok(self, audio_dict, acodec):
+        """v1585: open the audio encoder once on its own before the stream joins the container. An encoder that
+        refuses its settings (a sample rate, a layout) would otherwise make start_encoding raise on the first
+        video packet -- and the WHOLE video was lost (v1584 mutation M3). Refused -> the video is written silent."""
+        try:
+            import av
+            wav, sr = self._audio_np(audio_dict)
+            cc = av.CodecContext.create(acodec, "w")
+            cc.sample_rate = U.audio_out_rate(acodec, sr)
+            cc.layout = "stereo" if wav.shape[0] >= 2 else "mono"
+            fmts = list(getattr(cc.codec, "audio_formats", None) or [])
+            if fmts:
+                cc.format = fmts[0]
+            cc.open()
+            try:
+                cc.close()
+            except Exception:  # pragma: no cover -- older PyAV: no close on a codec context
+                pass
+            return True
+        except Exception as e:
+            print(f"[PLS] Save: audio encoder {acodec} refused ({e!r}); video written silent.")
+            return False
+
+    def _encode_audio(self, container, astream, audio_dict):
+        """v1584: encode the AUDIO dict into an existing stream; the frame carries pts 0 and a time base."""
+        import av
+        wav, sr = self._audio_np(audio_dict)
+        layout = "stereo" if wav.shape[0] >= 2 else "mono"
+        frame = av.AudioFrame.from_ndarray(wav, format="fltp", layout=layout)
         frame.sample_rate = sr
+        frame.pts = 0
+        frame.time_base = Fraction(1, sr)
         resampler = av.AudioResampler(format=astream.format, layout=astream.layout, rate=astream.rate)
-        for rframe in resampler.resample(frame):
+        for rframe in list(resampler.resample(frame)) + list(resampler.resample(None)):
             for pkt in astream.encode(rframe):
                 container.mux(pkt)
         for pkt in astream.encode():
             container.mux(pkt)
+
+    def _mux_audio_pyav(self, container, audio_dict, acodec):
+        """Encode the AUDIO dict {waveform:[1,C,S],sample_rate} as a track and mux (audio-only files: the
+        stream is created before anything is muxed, so one call does both)."""
+        self._encode_audio(container, self._add_audio_stream(container, audio_dict, acodec), audio_dict)
 
     # -- audio-only -----------------------------------------------------------
     def _save_audio(self, audio_dict, filename_prefix, save_output):

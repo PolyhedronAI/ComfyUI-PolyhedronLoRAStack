@@ -52,7 +52,7 @@ import {
     // v981: the ONE writer for the group popup's choices (was: thrown away)
     groupPopupHandlers,
     // v937: parity with the painted view -- CALLED, never rebuilt
-    insertRowTrigger, openStackOrderInput, checkConflicts, WEIGHT_HDR_TIP_LINES,
+    insertRowTrigger, openStackOrderInput, WEIGHT_HDR_TIP_LINES,
     // v949: group colours -- the painted row's palette, never a copy
     GROUP_COLORS,
     // v950: the Apply pill's label and tone -- the painted header's source
@@ -88,9 +88,6 @@ const CSS = `
 .uls-dom-obadge.set { background:#f0c050; border:1px solid #f0c050; }
 .uls-dom-obadge.conflict { background:#ff4444; border:1px solid #ff4444; color:#fff; }
 .uls-dom-gmult { margin-left:3px; font-size:9px; font-weight:bold; color:#ffb040; }
-.uls-dom-rwarn { color:#ff7744; font-size:11px; cursor:help; }
-.uls-dom-gwarn { color:#88aaee; font-size:10px; padding:1px 0; }
-.uls-dom-gwarn.warn { color:#ff8844; }
 .uls-dom-whdr { cursor:help; }
 .uls-dom-row { display:flex; align-items:center; gap:6px; height:28px; box-sizing:border-box; }
 .uls-dom-row.off { opacity:.45; }
@@ -198,8 +195,6 @@ function render(node, root) {
 
     const rows = node._uls?.rows;
     if (!Array.isArray(rows)) return;
-    // v937: the painted view's own conflict rules, not a second set
-    const conflicts = checkConflicts(rows) || [];
 
     rows.forEach((row, i) => {
         const el = document.createElement("div");
@@ -382,16 +377,6 @@ function render(node, root) {
         el.appendChild(w);
         el.appendChild(step(+1));
 
-        // v937: the painted row's conflict marker, with its message
-        const rw = conflicts.find(c => c.row === i);
-        if (rw) {
-            const wm = document.createElement("span");
-            wm.className = "uls-dom-rwarn";
-            wm.textContent = "\u26a0";
-            wm.title = rw.msg;
-            el.appendChild(wm);
-        }
-
         const x = document.createElement("button");
         x.className = "uls-dom-x";
         x.textContent = "\u00d7";
@@ -405,14 +390,6 @@ function render(node, root) {
 
         root.appendChild(el);
     });
-
-    // v937: the painted view's global warnings, under the list
-    for (const w of conflicts.filter(c => c.row === -1)) {
-        const gw = document.createElement("div");
-        gw.className = "uls-dom-gwarn" + (w.level === "warn" ? " warn" : "");
-        gw.textContent = w.msg;
-        root.appendChild(gw);
-    }
 
     const add = document.createElement("button");
     add.className = "uls-dom-add";

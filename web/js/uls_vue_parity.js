@@ -306,8 +306,10 @@ export function writeGrowthRules(rules, packIds) {
     // already disabled, it just does not look it) -- pack nodes only. The FIELD
     // must be disabled, not a stepper button at its range limit (denoise 1.00
     // disables '+', start_at_step 0 disables '-'; measured 12.09.).
+    // v1702: not a row that holds one of our panes ([data-pls-pane]) -- a pane has many controls, and one of them
+    // being disabled (a tick a look holds) dimmed the whole pane (Film Composer, seen 25.12.).
     const dim = [...(packIds || [])].map((id) =>
-        `[data-node-id="${esc(id)}"] [data-testid="node-widget"]:has(input:disabled,select:disabled,textarea:disabled,[role="switch"]:disabled,[role="combobox"]:disabled){opacity:.45}`);
+        `[data-node-id="${esc(id)}"] [data-testid="node-widget"]:not(:has([data-pls-pane])):has(input:disabled,select:disabled,textarea:disabled,[role="switch"]:disabled,[role="combobox"]:disabled){opacity:.45}`);
     const css = [...rules].map(([id, t]) =>
         `[data-node-id="${esc(id)}"] [data-testid="node-widgets"]{grid-template-rows:${t} !important}`).concat(dim).join("\n");
     if (!st) {

@@ -91,3 +91,65 @@ class ULSNote:
     def noop(self):
         # Never called: with no outputs this node is not in any execution path.
         return ()
+
+
+# ---------------------------------------------------------------------------
+# v1270: Polyhedron Models -- the model list as a node of its own.
+#
+# Frank, 03.11.: "dann wuerde ich die aber anders nennen als Note" + "vielleicht kann man die auch so bauen, dass
+# sie editierbar ist fuer den User". v1269 hid the list in the Note behind a right-click; a node that is a note or a
+# download list depending on a hidden switch does not show what it does. So the list is its own node, and the Note
+# is a note again.
+#
+# Same shape as the Note: no inputs, no outputs, never executed, costs nothing at queue time. The three widgets are
+# the user's -- what the list SHOWS is read from the graph in the browser (web/js/ph_model_list.js) and never stored.
+# ---------------------------------------------------------------------------
+
+MODELS_SOURCES = ("this workflow + my lines", "my lines only")
+
+
+class ULSModels:
+    """The model files a workflow needs, with their state and their Download."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "title": ("STRING", {
+                    "default": "MODELS",
+                    "multiline": False,
+                    "tooltip": "Heading of the list.",
+                }),
+                "source": (list(MODELS_SOURCES), {
+                    "default": MODELS_SOURCES[0],
+                    "tooltip": "'this workflow + my lines': every model file the ACTIVE nodes use right now (LoRAs "
+                               "left out), plus your own lines below. 'my lines only': just your lines -- a fixed "
+                               "list to hand over with a workflow.",
+                }),
+                "models": ("STRING", {
+                    "default": "",
+                    "multiline": True,
+                    "tooltip": "Your own lines, one per line:\n"
+                               "  file.safetensors                      -> listed (on disk? Download if the pack "
+                               "knows a pinned source)\n"
+                               "  file.safetensors | https://page       -> listed with that page (Open page)\n"
+                               "  - file.safetensors                    -> hidden from the workflow's list\n"
+                               "  # text                                -> a comment\n"
+                               "A Download only ever comes from the pack's own pinned, sha256-checked sources -- an "
+                               "address you write here is opened as a page, never downloaded.",
+                }),
+            },
+        }
+
+    RETURN_TYPES = ()
+    FUNCTION = "noop"
+    CATEGORY = "Polyhedron/Logic"
+    DESCRIPTION = (
+        "The model files of this workflow, beside its loaders: which are on disk, and for each missing one the "
+        "Download (pinned source, sha256-checked, only on a click; above 1 GB a second click) or its page. Follows "
+        "the graph -- pick another model, bypass a node, and the list changes. Your own lines add files, give "
+        "pages or hide entries. No inputs, no outputs: never executed."
+    )
+
+    def noop(self):
+        return ()

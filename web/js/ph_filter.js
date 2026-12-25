@@ -37,7 +37,7 @@ const CANON_DEFAULTS = {
     lut_name: "none", lut_strength: 1.0, sharpen_amount: 0.0, sharpen_radius: 1.0,
     preset: "none", auto_mode: "off", sharpen_threshold: 0.0, detail_amount: 1.0,
     harmonize: "auto", harmonize_amount: 1.0, harmonize_ring: 8, harmonize_tone: "colour and light", harmonize_seam: 32, harmonize_window: 0,
-    sharpen_masking: 0.0,
+    sharpen_masking: 0.0, harmonize_reference: "whole picture",
 };
 
 const PREVIEW_MIN_H = 140;   // floor for the reserved preview height (px)
@@ -1119,7 +1119,7 @@ app.registerExtension({
                 "white-space:nowrap;flex:0 0 auto;";
             const saveBtn = document.createElement("button");
             saveBtn.textContent = "Save preset";
-            saveBtn.title = "store the current look as a preset in the pack's presets/ folder";
+            saveBtn.title = "store the current look as a preset in ComfyUI/user/polyhedron/filter_presets (survives updates)";
             saveBtn.style.cssText = abBtn.style.cssText;
             // Row 1: the buttons. The info sign sits UNCOLORED inline at
             // the start of the tip sentence below (screen wish, final cut).

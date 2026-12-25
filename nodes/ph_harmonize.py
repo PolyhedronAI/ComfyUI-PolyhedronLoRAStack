@@ -308,7 +308,21 @@ def seam_soften(before, after, mask, ring=8, width=24, limit=0.4):
     return res
 
 
-def measure(image, mode, ring=8, tone=TONES[0], reference=None, mask=None, seam=0, window=0):
+def figure_on_flat(ref, tol=12):
+    """v1530: per reference frame, the pixels that are NOT the flat ground -- the colour that holds most of the
+    picture's border (a turnaround view on a flat backdrop). ref (r,h,w,3) 0..1 -> bool (r,h,w)."""
+    u8 = np.clip(np.asarray(ref, dtype=np.float32)[..., :3] * 255.0 + 0.5, 0, 255).astype(np.int16)
+    out = np.zeros(u8.shape[:3], bool)
+    for i in range(u8.shape[0]):
+        f = u8[i]
+        edge = np.concatenate([f[0], f[-1], f[:, 0], f[:, -1]]).reshape(-1, 3)
+        cols, cnt = np.unique(edge, axis=0, return_counts=True)
+        bg = cols[int(np.argmax(cnt))]
+        out[i] = np.abs(f - bg).max(-1) > tol
+    return out
+
+
+def measure(image, mode, ring=8, tone=TONES[0], reference=None, mask=None, seam=0, window=0, ref_mask=None):
     """Measure once over the batch. image (n,h,w,3) 0..1; reference (r,h',w',3); mask (n,h,w) float 0..1 (fit_mask).
     Returns a plan dict {mode, mu_s, sd_s, mu_t, sd_t, k, light} or {mode: 'off', note} when there is nothing to
     measure. Pure."""
@@ -335,7 +349,10 @@ def measure(image, mode, ring=8, tone=TONES[0], reference=None, mask=None, seam=
             ref = ref[None]
         rst = _stride(int(ref.shape[1]), int(ref.shape[2]))
         for i in _stat_frames(int(ref.shape[0])):
-            tgt_s.append(srgb_to_oklab(ref[i, ::rst, ::rst, :3]).reshape(-1, 3))
+            lab_t = srgb_to_oklab(ref[i, ::rst, ::rst, :3]).reshape(-1, 3)
+            if ref_mask is not None:                     # v1530: only the reference's figure counts
+                lab_t = lab_t[np.asarray(ref_mask)[i, ::rst, ::rst].reshape(-1)]
+            tgt_s.append(lab_t)
     if mode == "mask to its ring":
         if not any((mask[i] > 0.5).any() for i in frames):
             return {"mode": "off", "note": "harmonize: the mask is empty -- nothing to change"}

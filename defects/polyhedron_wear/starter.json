@@ -1,0 +1,98 @@
+{
+ "count": 576,
+ "facts": {
+  "abrasion": {
+   "badly_drawn": 0,
+   "closest": null,
+   "made": 96,
+   "skipped": [
+    34,
+    71
+   ],
+   "too_close": 0,
+   "tries": 98
+  },
+  "dirt": {
+   "badly_drawn": 0,
+   "closest": null,
+   "made": 96,
+   "skipped": [
+    7,
+    8,
+    12,
+    22,
+    39,
+    45,
+    46,
+    50,
+    63,
+    66,
+    73,
+    79,
+    80,
+    93,
+    99,
+    102,
+    109,
+    112,
+    113,
+    115
+   ],
+   "too_close": 0,
+   "tries": 117
+  },
+  "dust": {
+   "badly_drawn": 0,
+   "closest": null,
+   "made": 96,
+   "skipped": [
+    10,
+    11,
+    21,
+    24,
+    33,
+    36,
+    38,
+    49,
+    55,
+    63,
+    74,
+    78,
+    85,
+    90,
+    100,
+    103
+   ],
+   "too_close": 0,
+   "tries": 113
+  },
+  "hair": {
+   "badly_drawn": 0,
+   "closest": null,
+   "made": 96,
+   "skipped": [],
+   "too_close": 0,
+   "tries": 96
+  },
+  "line": {
+   "badly_drawn": 0,
+   "closest": null,
+   "made": 96,
+   "skipped": [],
+   "too_close": 0,
+   "tries": 96
+  },
+  "scratch": {
+   "badly_drawn": 0,
+   "closest": null,
+   "made": 96,
+   "skipped": [],
+   "too_close": 0,
+   "tries": 96
+  }
+ },
+ "kind": "polyhedron.defect_starter",
+ "per_kind": 96,
+ "seed": 1643,
+ "version": 1687
+}

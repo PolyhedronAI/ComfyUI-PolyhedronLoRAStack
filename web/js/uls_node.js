@@ -1477,32 +1477,6 @@ function openStackOrderInput(node, row, e, onChange) {
     }, 200);
 }
 
-function checkConflicts(rows) {
-    if (!rows || !Array.isArray(rows)) return [];
-    const warnings = [];
-    const active = rows.filter(r => r.enabled && r.name !== "None");
-
-    // Aufeinanderfolgende Style-LoRAs mit hohen Weights
-    for (let i = 0; i < active.length - 1; i++) {
-        if (active[i].group === "style" && active[i+1].group === "style") {
-            const w = Math.max(active[i].wHigh, active[i+1].wHigh);
-            if (w > 0.75) warnings.push({ row: rows.indexOf(active[i+1]), level: "warn",
-                msg: `⚠ Two style LoRAs stacked (×${w.toFixed(2)}) — artifact risk` });
-        }
-    }
-
-    // Weight sums — DARE-Merging bei Gruppen reduziert Interferenz,
-    // daher ist der Threshold großzügiger als beim alten sequentiellen Stacking.
-    const sumH = active.reduce((s, r) => s + Math.abs(r.wHigh), 0);
-    const sumL = active.reduce((s, r) => s + Math.abs(r.wLow),  0);
-    if (sumH > 10) warnings.push({ row: -1, level: "warn",
-        msg: `⚠ Total weight sum ${sumH.toFixed(1)} is very high — consider reducing individual LoRA weights` });
-    if (sumL > 10) warnings.push({ row: -1, level: "warn",
-        msg: `⚠ Total weight sum ${sumL.toFixed(1)} is very high — consider reducing individual LoRA weights` });
-
-    return warnings;
-}
-
 // ─── Multiplier Info Tooltip ──────────────────────────────────────────────────
 
 function showMultiplierTooltip(canvasX, canvasY, node) {
@@ -1742,9 +1716,7 @@ app.registerExtension({
 
         nodeType.prototype._ulsResize = function () {
             if (!this._uls?.rows) return;
-            const warns = checkConflicts(this._uls.rows).filter(w => w.row === -1).length;
-            const warnH = warns > 0 ? warns * 20 + 4 : 0;
-            const h = HEADER_H + (this._uls.rows.length + 1) * ROW_H + warnH + FOOTER_H + 8;
+            const h = HEADER_H + (this._uls.rows.length + 1) * ROW_H + FOOTER_H + 8;
             // Preserve user-resized width — only enforce minimum
             const currentW = this.size[0] || 460;
             const w = Math.max(currentW, 460);
@@ -1759,9 +1731,7 @@ app.registerExtension({
         // onResize: verhindert dass ComfyUI die Node unter unsere Mindestgröße schrumpft
         nodeType.prototype.onResize = function (size) {
             if (!this._uls?.rows) return;
-            const warns = checkConflicts(this._uls.rows).filter(w => w.row === -1).length;
-            const warnH = warns > 0 ? warns * 20 + 4 : 0;
-            const minH = HEADER_H + (this._uls.rows.length + 1) * ROW_H + warnH + FOOTER_H + 8;
+            const minH = HEADER_H + (this._uls.rows.length + 1) * ROW_H + FOOTER_H + 8;
             if (size[0] < 460) size[0] = 460;
             if (size[1] < minH) size[1] = minH;
         };
@@ -2023,7 +1993,6 @@ app.registerExtension({
             if (!uls || typeof uls !== "object" || !uls.rows) return;
             const W = this.size[0];
             const rows = uls.rows;
-            const conflicts = checkConflicts(rows);
             ctx.save();
 
             // ── Polyhedron Wireframe Icon im Titel-Bereich ──────────────
@@ -2450,29 +2419,11 @@ app.registerExtension({
                 ctx.textBaseline = "alphabetic";
                 ctx.textAlign = "left";
 
-                // Conflict-Marker
-                const rowWarn = conflicts.find(c => c.row === i);
-                if (rowWarn) {
-                    ctx.fillStyle = "#ff7744";
-                    ctx.font = "11px Arial";
-                    ctx.fillText("⚠", delX - 14, y + 17);
-                }
-
                 ctx.globalAlpha = 1;
             });
 
-            // Globale Warnungen
-            const globalWarns = conflicts.filter(c => c.row === -1);
-            let warnY = HEADER_H + rows.length * ROW_H + 5;
-            for (const w of globalWarns) {
-                ctx.fillStyle = w.level === "warn" ? "#ff8844" : "#88aaee";
-                ctx.font = "10px 'Segoe UI',Arial";
-                ctx.fillText(w.msg, PAD, warnY + 12);
-                warnY += 20;
-            }
-
             // ── "+" Add-Button Row (direkt unter letzter LoRA) ──────────
-            const addY = HEADER_H + rows.length * ROW_H + (globalWarns.length > 0 ? globalWarns.length * 20 + 4 : 0);
+            const addY = HEADER_H + rows.length * ROW_H;
             const addHov = uls.hoverZone === "addRow";
             ctx.fillStyle = addHov ? "#1a2a1a" : "#161620";
             ctx.fillRect(0, addY, W, ROW_H);
@@ -4725,7 +4676,7 @@ export { openLoraSelect, showWeightInput, newRow, loadLoraList,
          GROUP_COLORS,
          applyNorm, applyNext, showGroupModePopup, openPreviewOverlay,
          // v937: the parity pieces, shared instead of rebuilt
-         insertRowTrigger, openStackOrderInput, checkConflicts,
+         insertRowTrigger, openStackOrderInput,
          WEIGHT_HDR_TIP_LINES,
          // v938: the Engine's pieces, shared with its Nodes 2.0 view
          newEngineRow, APPLY_INFO, openGroupPreviewOverlay,

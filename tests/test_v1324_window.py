@@ -117,7 +117,7 @@ _need(spec[0] == "INT" and spec[1]["default"] == 0 and spec[1]["min"] == 0 and s
       "INT 0..10000, default 0")
 _need("harmonize_window" not in F.PRESET_KEYS, "out of presets")
 src = open(os.path.join(ROOT, "nodes", "ph_filter.py"), encoding="utf-8").read()
-_need("int(harmonize_window))" in src and "_process(src[i:i + step], dch, hch, i)" in src,
+_need("int(harmonize_window), ref_mask=rmask)" in src and "_process(src[i:i + step], dch, hch, i)" in src,   # AMENDED v1530: + ref_mask
       "the node hands the window to measure and the chunk start to apply")
 JS = open(os.path.join(ROOT, "web", "js", "ph_filter.js"), encoding="utf-8").read()
 d = re.search(r"const CANON_DEFAULTS = \{(.*?)\};", JS, re.S).group(1)

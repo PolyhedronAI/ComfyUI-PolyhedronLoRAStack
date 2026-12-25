@@ -1029,9 +1029,14 @@ def _make_preview_callback(model, total_steps, node_id, step_offset=0,
                 elif dt >= _CLOCK_FOLD_S:
                     state["spoke"] = True
                     seta, reta = clock.eta(tag), clock.eta()
-                    print(f"[PLS SAMPLER] step {p['done']}/{p['units']} {tag} "
-                          f"{dt:.1f}s (stage eta {_fmt_clock(seta or 0)}, "
-                          f"run eta ~{_fmt_clock(reta or 0)})")
+                    if seta is None or reta is None:
+                        # v1495: only the warm-up step is measured -- no number is honest yet
+                        print(f"[PLS SAMPLER] step {p['done']}/{p['units']} {tag} "
+                              f"{dt:.1f}s (model warm-up -- eta from the next step)")
+                    else:
+                        print(f"[PLS SAMPLER] step {p['done']}/{p['units']} {tag} "
+                              f"{dt:.1f}s (stage eta {_fmt_clock(seta)}, "
+                              f"run eta ~{_fmt_clock(reta)})")
                 elif p["done"] >= p["units"] and not state["spoke"] and p["units"] > 1:
                     per = p["spent"] / max(1, p["done"])
                     per_s = f"{per * 1000:.0f}ms" if per < 0.1 else f"{per:.1f}s"
@@ -1505,7 +1510,8 @@ def _polyhedron_sample(model, seed, steps, cfg, sampler_name, scheduler,
         pbar = comfy.utils.ProgressBar(steps)
         own_clock = _RunClock(pbar)
         own_clock.post("step:main", _units,
-                       _latent_weight(latent_image) * _cfg_forwards(cfg))
+                       _latent_weight(latent_image) * _cfg_forwards(cfg),
+                       warmup=True)          # v1495: step 1 carries the model warm-up
         callback = _make_preview_callback(model, steps, node_id, pbar=pbar,
                                           preview_mode=preview_mode,
                                           clock=own_clock, clock_key="step:main")
@@ -1602,6 +1608,8 @@ def _moe_sample(model_high, model_low, seed, steps, cfg_high, cfg_low,
     for _k, _u, _w in _chain_posts(high_steps, total - high_steps,
                                    _latent_weight(latent["samples"]), cfg_high, cfg_low):
         clock.post(_k, _u, _w)
+        if _k.startswith("step:"):
+            clock.warmup(_k)                 # v1495: a stage's first step carries load / swap
     previewer = None
     if _previews_enabled() and node_id is not None:
         try:
@@ -1696,6 +1704,8 @@ def _moe_sample_rebase(model_high, model_low, seed, steps, cfg_high, cfg_low,
     for _k, _u, _w in _chain_posts(switch, total - switch,
                                    _latent_weight(latent["samples"]), cfg_high, cfg_low):
         clock.post(_k, _u, _w)
+        if _k.startswith("step:"):
+            clock.warmup(_k)                 # v1495: a stage's first step carries load / swap
     previewer = None
     if _previews_enabled() and node_id is not None:
         try:
@@ -1862,6 +1872,25 @@ def _sched_lora_check(model, sigmas, sigmas_high, sigmas_low, sampler_name, cfg)
         print(f"[PLS] \u26a0 {n}")
 
 
+def slice_sigmas(sigmas, start_at_step, end_at_step, return_with_leftover_noise=False):
+    """v1541: a wired schedule cut like KSampler (Advanced) cuts its own: steps start_at_step .. end_at_step of the
+    len-1 steps; an early end keeps its leftover noise only when asked, else its last sigma becomes 0. 0 / 10000
+    (the defaults) = the schedule unchanged."""
+    n = int(sigmas.shape[-1]) - 1
+    a, b = max(0, int(start_at_step)), min(int(end_at_step), n)
+    if a == 0 and b >= n:
+        return sigmas
+    if a >= b:
+        raise ValueError("Polyhedron Sampler: start_at_step %d / end_at_step %d leave no step of the wired "
+                         "schedule (%d steps)." % (int(start_at_step), int(end_at_step), n))
+    out = sigmas[a:b + 1].clone()
+    if b < n and not return_with_leftover_noise:
+        out[-1] = 0.0
+    print("[PLS] Sampler: start_at_step %d / end_at_step %d cut the wired schedule to %d of %d steps (from sigma "
+          "%.4f)" % (int(start_at_step), int(end_at_step), b - a, n, float(out[0])))
+    return out
+
+
 def _polyhedron_sample_sigmas(model, seed, cfg, sampler_name, sigmas, positive, negative,
                               latent, add_noise=True, node_id=None, callback=None,
                               preview_mode="latent2rgb (smooth)"):
@@ -1885,7 +1914,8 @@ def _polyhedron_sample_sigmas(model, seed, cfg, sampler_name, sigmas, positive, 
         pbar = comfy.utils.ProgressBar(steps)
         own_clock = _RunClock(pbar)
         own_clock.post("step:main", steps,
-                       _latent_weight(latent_image) * _cfg_forwards(cfg))
+                       _latent_weight(latent_image) * _cfg_forwards(cfg),
+                       warmup=True)          # v1495: step 1 carries the model warm-up
         callback = _make_preview_callback(model, steps, node_id, pbar=pbar,
                                           preview_mode=preview_mode,
                                           clock=own_clock, clock_key="step:main")
@@ -1973,6 +2003,8 @@ def _moe_sample_sigmas(model_high, model_low, seed, cfg_high, cfg_low, sampler_n
     for _k, _u, _w in _chain_posts(high_steps, low_steps,
                                    _latent_weight(latent["samples"]), cfg_high, cfg_low):
         clock.post(_k, _u, _w)
+        if _k.startswith("step:"):
+            clock.warmup(_k)                 # v1495: a stage's first step carries load / swap
     previewer = None
     if _previews_enabled() and node_id is not None:
         try:
@@ -2559,8 +2591,13 @@ class ULSSampler:
                                preview_mode=preview_mode, handoff_mode=handoff_mode,
                                sampler_low=sampler_low, scheduler_low=scheduler_low)
         # v416: Single with an external sigma schedule -> run it directly (the array is
-        # the whole schedule, so steps/scheduler/denoise and the manual slice are unused).
+        # the whole schedule, so steps/scheduler/denoise are unused).
+        # v1541: the manual slice IS used on it, as KSampler (Advanced) slices its own
+        # schedule -- start_at_step 2 starts from a latent at the 3rd sigma (video to
+        # video from a clip). MC3 T1 04/05 (09.12.) ran pixel for pixel as the full
+        # schedule: sigma 1.0 first, the clip in the latent drowned.
         if sigmas is not None:
+            sigmas = slice_sigmas(sigmas, start_at_step, end_at_step, return_with_leftover_noise)
             return _polyhedron_sample_sigmas(model, seed, cfg, sampler_name, sigmas,
                                              positive, negative, latent_image,
                                              add_noise=add_noise, node_id=node_id,

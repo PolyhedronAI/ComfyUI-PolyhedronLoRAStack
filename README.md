@@ -4,15 +4,16 @@
 
 | Part | Nodes |
 | --- | --- |
-| [Media I/O](#-polyhedron-media-loader--polyhedron-save) | ⬡ Polyhedron Media Loader · ⬡ Polyhedron Save |
+| [Media I/O](#-polyhedron-media-loader---polyhedron-save) | ⬡ Polyhedron Media Loader · ⬡ Polyhedron Save |
 | [LoRA Stack](#-polyhedron-lora-stack) | ⬡ Polyhedron LoRA Stack · LoRA Engine · LoRA Inspector · Token Counter · Select Model Switch · Merge Analyzer · Wan Frame Inflate · Pick Frame · Sigma Curves · Sigma List · Wan Bridge |
 | [CLIP Text Encode](#-polyhedron-clip-text-encode) | ⬡ Polyhedron CLIP Text Encode |
 | [Sampler](#-polyhedron-sampler) | ⬡ Polyhedron Sampler |
 | [Upscale & Interpolate](#-polyhedron-power-upscale) | ⬡ Polyhedron Power Upscale · ⬡ Polyhedron Fast Upscale · ⬡ Polyhedron Interpolate |
 | [Cine Timeline](#-polyhedron-cine-timeline) | ⬡ Polyhedron Cine Timeline |
 | [Control & checks](#-control-blend--transition-check) | ⬡ Control Fit · ⬡ Control Map · ⬡ Apply Control · ⬡ Polyhedron Blend · ⬡ Transition Check |
-| [Workflow essentials](#-workflow-essentials) | ⬡ Load Model · ⬡ Load CLIP · ⬡ Load VAE · ⬡ Load Upscale Model · ⬡ VAE Codec · ⬡ Seed · ⬡ Int · ⬡ Empty Latent · ⬡ Switch · ⬡ Switch Inverse · ⬡ Media Info · ⬡ MiniMax Reference · ⬡ Image Reference · ⬡ Reference Board · ⬡ Note · ⬡ Show Text |
-| [Groups & layout](#-groups--layout) | Polyhedron groups · ⬡ Polyhedron Group Switch · ⬡ Polyhedron Align |
+| [Film line](#-the-film-line) | ⬡ Film Emulsion · ⬡ Grain Extract · ⬡ Defect Generator · ⬡ Defect Bank · ⬡ Film Composer · ⬡ FX Film · ⬡ FX Sample Clip |
+| [Workflow essentials](#-workflow-essentials) | ⬡ Load Model · ⬡ Load CLIP · ⬡ Load VAE · ⬡ Load Upscale Model · ⬡ VAE Codec · ⬡ Seed · ⬡ Int · ⬡ Empty Latent · ⬡ Switch · ⬡ Switch Inverse · ⬡ Media Info · ⬡ MiniMax Reference · ⬡ Image Reference · ⬡ Reference Board · ⬡ Note · ⬡ Models · ⬡ Show Text |
+| [Groups & layout](#-groups--layout) | Polyhedron groups · ⬡ Polyhedron Group Switch · ⬡ Polyhedron Align · ⬡ Polyhedron Snapshot |
 | [MiniMax H3 Image](#-minimax-h3-image) | the H3 Image text-to-image model in the existing nodes |
 | [Attention & grading](#-polyhedron-attention) | ⬡ Polyhedron Attention · ⬡ Polyhedron NAG · ⬡ Polyhedron Filter · ⬡ Polyhedron Audio Stretch |
 
@@ -21,7 +22,7 @@ Installed as one custom-node pack — the node names, the package id
 
 ---
 
-> **Handbook:** [`docs/Polyhedron_Suite_Documentation_v398.pdf`](docs/Polyhedron_Suite_Documentation_v398.pdf)
+> **Handbook:** [`docs/Polyhedron_Suite_Documentation_v413.pdf`](docs/Polyhedron_Suite_Documentation_v413.pdf)
 > -- every node, with model notes for MiniMax H3, WAN 2.2 and the other families.
 
 # ⬡ Polyhedron Media Loader & ⬡ Polyhedron Save
@@ -848,7 +849,7 @@ The same single-line pattern works for FLUX, SDXL and SD 1.5.
 
 ## Example workflows
 
-Twelve ready-to-load starter workflows ship in
+Fourteen ready-to-load starter workflows ship in
 [`example_workflows/`](example_workflows/) and appear in ComfyUI's template
 browser (**Workflow → Browse Templates**) under this pack's name once it is
 installed:
@@ -864,6 +865,8 @@ installed:
 | `polyhedron_minimax_h3_fox_keyframes` | Cine Timeline + MiniMax Keyframes, a first frame and two guides through MiniMax Continue | as above |
 | `polyhedron_minimax_h3_fox_continue` | Cine Timeline, two scenes in one press; scene 2 continues scene 1 (motion carry) | as above |
 | `polyhedron_minimax_h3_fox_continue_refs` | as CONTINUE, with three reference pictures in both scenes (ref2va) | as above |
+| `polyhedron_minimax_h3_fox_film_bw` | the T2V fox, then the **film line**: an old black-and-white print (Tri-X, super 35, pushed one stop) | fl2v turbo 8-step |
+| `polyhedron_minimax_h3_fox_film_home_movie` | the same clip as a colour home movie thrown on the wall (Vision2, 16 pictures a second) | fl2v turbo 8-step |
 | `polyhedron_minimax_h3_flf_sitdown` | Cine Timeline + MiniMax Keyframes, a first and a last frame, plus pose, depth and canny from one video blended to one control (Control Fit → Control Map → Blend → Apply Control), Transition Check | as the fox |
 | `polyhedron_minimax_h3_image_fox` | MiniMax H3 Image, text to one 8 MP picture: Image Reference blank picture (mid grey 0-0.25), Sampler on an 8-step curve, Power Upscale refine, ESRGAN, Filter clarity | off, no LoRA |
 | `polyhedron_minimax_h3_text_to_video` | **Cine Timeline** → Polyhedron Sampler, MiniMax H3 (video **and** audio), upscale and interpolation branches | H3 fl2v turbo 8-step + HyperFlow 8-step on, with the matching Sigma List preset |
@@ -899,6 +902,13 @@ template, so dropping the `.mp4` on the canvas loads the workflow):
 | [![fox_t2v: three shots from text only](assets/fox_t2v.jpg)](assets/fox_t2v.mp4) | [![fox_refs: three reference pictures as @image_1..3](assets/fox_refs.jpg)](assets/fox_refs.mp4) | [![fox_keyframes: a first frame and two guides](assets/fox_keyframes.jpg)](assets/fox_keyframes.mp4) |
 | **CONTINUE** (the film, both scenes) | **CONTINUE_REFS** (scene 2) | |
 | [![fox_continue: scene 2 continues scene 1](assets/fox_continue_film.jpg)](assets/fox_continue_film.mp4) | [![fox_continue_refs: scene 2 with three references](assets/fox_continue_refs.jpg)](assets/fox_continue_refs.mp4) | |
+
+**The fox on film** -- one clean run, two prints. Both templates save the clean clip and the film; the film pass is
+one group at the end and needs no model file ([how it works](#-the-film-line)):
+
+| `..._fox_film_bw` | `..._fox_film_home_movie` |
+|---|---|
+| [![An old black-and-white print of the fox](assets/fox_film_bw.jpg)](assets/fox_film_bw.mp4) | [![The fox as a home movie on the wall](assets/fox_film_home_movie.jpg)](assets/fox_film_home_movie.mp4) |
 
 Reference photos used by REFS, KEYFRAMES and CONTINUE_REFS (Wikimedia Commons):
 "Vulpes vulpes ssp fulvus 26568101" by Joanne Redwood (CC0); "Vulpes Vulpes,
@@ -1552,9 +1562,53 @@ of rendering a checkerboard.
 
 ---
 
+# ⬡ The film line
+
+From a clean clip to a print that has been through a projector. It works on finished pictures from **any** model, and
+everything is made from numbers and a seed: no overlay clips, no model files, no download.
+
+| Order | Node | What it answers |
+| --- | --- | --- |
+| 1 | **⬡ Film Emulsion** | Which stock? The picture is rebuilt from dye clouds -- the grain *is* the picture. Film format, resolution, halation, development; fourteen measured stocks ship as profiles. |
+| 2 | **⬡ Defect Generator** and / or **⬡ Defect Bank** | What do the marks look like? Made new from a seed, or picked from a library of 720 (or harvested from your own scans). |
+| 3 | **⬡ Film Composer** | How worn, how often, when? Light leaks, slips, frame window, a wall to project on -- and a timeline. |
+| 4 | **⬡ FX Film** | Lays the film on: gate, flicker, weave, a hair in the gate. |
+
+**⬡ Grain Extract** measures the grain of your own film (plate, photo or scan) into a profile. **⬡ FX Sample Clip** gives
+out built-in test clips, so the whole line can be set before anything has rendered.
+
+Wire `Film Emulsion → FX Film`, `Defect Generator → Film Composer → FX Film (bank)`, and one Seed to all of them: every new
+clip gets its own dust and grain, the same seed gives the same film.
+
+![The Film Composer: timeline, the film playing on a built-in clip, what is in the film](assets/film_composer.png)
+
+The Composer plays the film before a run, made by the functions the run uses. `wear` says how damaged the print is
+(*faint* to *badly scratched*), `damage` tunes it, `vary_by_seed` makes another constellation for every seed. A **look** sets
+it all at once:
+
+![Nine looks on one still](assets/film_looks.jpg)
+
+**The timeline** shows every mark the film really has, one track per kind. Click a bar to see what it is, drag it to move
+it, `remove` it, `add here` a new one, or drag on a track to set a block the kind may play in. A track you touch is
+written down and stays; the others go on following the seed. `follow the recipe` gives it back. Six timing recipes and
+your own presets are in the list at its end.
+
+![The timeline: one speck of dirt chosen](assets/film_timeline.png)
+
+**Nine frame windows** come with it, made at the output's size:
+
+![Nine frame windows](assets/film_windows.jpg)
+
+**Grain** depends most on `format` -- the smaller the film, the bigger the grain:
+
+![Stocks at 100 %](assets/film_grain.jpg)
+
+Your profiles, harvested marks and presets live in `ComfyUI/user/polyhedron`, never in the pack folder. Stock names say
+what was measured; the makers neither endorse nor supply them.
+
 # ⬡ Workflow essentials
 
-Sixteen small nodes that the rest of the suite is wired *from*. None of them
+Seventeen small nodes that the rest of the suite is wired *from*. None of them
 opens a server route, none needs a model download of its own, and each one is
 registered behind its own guard flag, so a changed ComfyUI Core API can take
 one of them out without touching the others.
@@ -1599,6 +1653,11 @@ colour the node will actually take. Fold the row away with the chevron when
 you do not want it. The note has no inputs and no outputs: it is never
 executed and costs nothing when you queue a prompt.
 
+**⬡ Polyhedron Models** lists the model files the workflow uses right now: which are on disk, and for each missing one a
+**Download** (only where the pack knows a pinned, sha256-checked source, and only on a click) or **Open page**. It follows
+the graph. Your own lines add a file, give it a page (`file.safetensors | https://page`) or hide it (`- file.safetensors`).
+Never executed.
+
 # ⬡ Groups & layout
 
 **Polyhedron groups.** A group can be made a *Polyhedron group* (the Align
@@ -1609,8 +1668,11 @@ nodes) and an **on / off** switch that mutes or bypasses everything inside.
 Core groups stay untouched; nothing is converted behind your back.
 
 **⬡ Polyhedron Group Switch** is a frontend-only node: one row per
-Polyhedron group of the workflow, on / off, with the groups it hides listed
-by name. Groups are found by id, so renaming a group does not break the row.
+Polyhedron group of the workflow, on / off, in the order of the numbers the
+group titles start with (then in reading order). `×` takes a row off the list,
+**Show** and **Hide** bring the hidden rows back and take them off again; free
+or one at a time, off = bypass or mute. Groups are found by id, so renaming a
+group does not break the row.
 
 **⬡ Polyhedron Align** is a frontend-only node too. While the graph holds
 one that runs, a fixed floating bar appears below the menus: align left /
@@ -1623,8 +1685,15 @@ it off, deleting the node removes it. Own implementation under the pack's MIT
 licence; the idea of an align bar comes from ComfyUI-NodeAligner (Tenney95,
 GPL-3.0), no code, icon or style of it is used.
 
-Both nodes run nothing in the queue: they are never executed and add no
-server route.
+**⬡ Polyhedron Snapshot** takes the whole workflow -- after a run with its
+previews -- as one sharp picture, drawn tile by tile and sewn on disk, with the
+workflow inside the PNG. The whole graph, each group on its own or the
+selection; `after_run` takes one by itself. Pictures land in
+`output/<day>/SNAPSHOT`. The picture holds your prompts and paths: look before
+you share it.
+
+None of the three runs in the queue. Group Switch and Align add no server
+route; Snapshot has three, to receive the tiles.
 
 # ⬡ MiniMax H3 Image
 

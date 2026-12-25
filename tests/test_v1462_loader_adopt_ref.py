@@ -50,6 +50,8 @@ t = mk({}, JSON.stringify({ folder: "D:\\in", file: "clip.MP4", vtrimStart: 1.5,
 out.push([t._adoptRef(), t.node.properties.ph_media_state]);
 t = mk({ ph_media_state: { folder: "X", file: "own.png", kind: "image" } }, JSON.stringify({ folder: "D:\\in", file: "a.png" }));
 out.push([t._adoptRef(), t.node.properties.ph_media_state.file]);
+t = mk({ ph_media_state: { folder: "D:\\in", file: "a.png", kind: "image", trimStart: 2 } }, JSON.stringify({ folder: "D:\\in", file: "a.png" }));
+out.push([t._adoptRef(), t.node.properties.ph_media_state.trimStart]);
 out.push([mk({}, "")._adoptRef(), mk({}, "{broken")._adoptRef(),
           mk({}, JSON.stringify({ folder: "D:\\in", file: "a.png", vanished: true }))._adoptRef()]);
 console.log(JSON.stringify(out));
@@ -65,8 +67,11 @@ console.log(JSON.stringify(out));
              and o[0][2] == "D:\\in\\raum", "A1 empty selection adopts folder + file, the grid goes to that folder: %s" % o[0])
         need(o[1][0] is True and o[1][1]["kind"] == "video" and o[1][1]["trimStart"] == 1.5 and o[1][1]["trimEnd"] == 0.5,
              "A2 a video by its name, its trim carried: %s" % o[1][1])
-        need(o[2] == [False, "own.png"], "A3 a node with its own pick keeps it")
-        need(o[3] == [False, False, False], "A4 empty / broken / vanished media_ref: nothing adopted")
+        # AMENDED v1527: media_ref naming ANOTHER file than the stored pick wins (the Z3 r4 loader copied from Berry's
+        # master ran the master); the same file keeps the stored pick untouched (A3b)
+        need(o[2] == [True, "a.png"], "A3 media_ref naming another file than the stored pick wins: %s" % o[2])
+        need(o[3] == [False, 2], "A3b the same file: the stored pick stays, trim included: %s" % o[3])
+        need(o[4] == [False, False, False], "A4 empty / broken / vanished media_ref: nothing adopted")
 else:
     need(False, "node.js is needed")
 

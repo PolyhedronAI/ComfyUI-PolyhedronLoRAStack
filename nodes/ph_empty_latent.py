@@ -175,6 +175,54 @@ def _size_outputs(samples, width, height):
     return (lw, lh, int(width), int(height))
 
 
+def fill_holes(frames, holes):
+    """v1540: frames (N,H,W,3) 0..1, holes (N,H,W) bool -> the holes filled from the pixels around them (pull-push:
+    the known pixels averaged down a pyramid until every cell has some, then pushed back up -- a soft guess, no
+    model). A frame without known pixels stays as it is."""
+    import torch.nn.functional as F
+    x = frames.movedim(-1, 1).float()
+    known = (~holes).float().unsqueeze(1)
+    if bool(known.min() > 0.5):
+        return frames
+    levels = [(x * known, known)]
+    while min(levels[-1][0].shape[-2:]) > 1 and bool((levels[-1][1] > 0).float().amin(dim=(1, 2, 3)).min() < 1):
+        a, k = levels[-1]
+        levels.append((F.avg_pool2d(a, 2, ceil_mode=True), F.avg_pool2d(k, 2, ceil_mode=True)))
+    a, k = levels[-1]
+    est = a / k.clamp_min(1e-6)
+    for a, k in reversed(levels[:-1]):
+        up = F.interpolate(est, size=a.shape[-2:], mode="bilinear", align_corners=False)
+        est = torch.where(k > 1e-6, a / k.clamp_min(1e-6), up)
+    out = x * known + est * (1.0 - known)
+    return out.clamp(0.0, 1.0).movedim(1, -1).to(frames.dtype)
+
+
+def init_frames(init_video, init_holes, w, h, frame_count):
+    """v1540: init_video (N,H,W,C) -> exactly frame_count frames at w x h (centre crop, cut / last frame held), the
+    holes filled; -> (frames, note)."""
+    import comfy.utils
+    v = init_video[..., :3]
+    n = int(v.shape[0])
+    idx = [min(i, n - 1) for i in range(int(frame_count))]
+    v = v[idx]
+    fr = comfy.utils.common_upscale(v.movedim(-1, 1), int(w), int(h), "lanczos", "center").movedim(1, -1).clamp(0, 1)
+    note = " | init_video %d frame(s) %dx%d -> %d at %dx%d" % (n, int(init_video.shape[2]), int(init_video.shape[1]),
+                                                              int(frame_count), int(w), int(h))
+    if n < frame_count:
+        note += " (last frame held %d x)" % (int(frame_count) - n)
+    elif n > frame_count:
+        note += " (cut after %d)" % int(frame_count)
+    if init_holes is not None:
+        m = init_holes
+        if m.dim() == 2:
+            m = m.unsqueeze(0)
+        m = m[[min(i, int(m.shape[0]) - 1) for i in range(int(frame_count))]].float().unsqueeze(1)
+        m = comfy.utils.common_upscale(m, int(w), int(h), "nearest-exact", "center")[:, 0] > 0.5
+        fr = fill_holes(fr, m.to(fr.device))
+        note += ", holes filled (%.1f %% of the pixels)" % (100.0 * float(m.float().mean()))
+    return fr, note
+
+
 class ULSEmptyLatent:
     @classmethod
     def INPUT_TYPES(cls):
@@ -276,6 +324,19 @@ class ULSEmptyLatent:
                 "start_image": ("IMAGE",
                                 {"tooltip": "WAN only: reference frame(s), VAE-encoded into the "
                                  "concat conditioning with a frame mask (I2V). Ignored for other types."}),
+                # v1540: APPENDED sockets (no widget moves). MiniMax H3 AV: a clip to START from (video to
+                # video) -- e.g. Stage Render's projected beauty, the camera move already in pixels.
+                "init_video": ("IMAGE",
+                               {"tooltip": "MiniMax H3 AV only: a clip to start FROM instead of an empty "
+                                "latent (video to video) -- e.g. Stage Render's projected beauty. Fitted to "
+                                "the canvas (centre crop), cut / held to the frame count, VAE-encoded into the "
+                                "video part (wire `vae`); the audio part stays empty. Sample it with the "
+                                "Sampler's start_step above 0 (2 of 8: the stage leads, H3 cleans up; 4 of 8: "
+                                "nearly the stage as it is). noise_type must be zeros."}),
+                "init_holes": ("MASK",
+                               {"tooltip": "MiniMax H3 AV with init_video: white = no picture there (Stage "
+                                "Render's holes). Filled from the surrounding pixels before encoding, so the "
+                                "sampler starts from a soft guess instead of the hole colour."}),
             },
         }
 
@@ -312,7 +373,7 @@ class ULSEmptyLatent:
 
     def _minimax_av(self, positive, negative, width, height, length,
                     batch_size, noise_type, noise_seed, noise_strength,
-                    duration_seconds):
+                    duration_seconds, vae=None, init_video=None, init_holes=None):
         """A JOINT audio/video latent for MiniMax H3.
 
         MIRRORS Core's _empty_av_latent (comfy_extras/nodes_minimax_h3.py):
@@ -358,6 +419,21 @@ class ULSEmptyLatent:
         audio = torch.zeros([batch_size, M.MINIMAX_AUDIO_CH, 2, audio_t],
                             device=dev)
 
+        init_note = ""
+        if init_video is not None:
+            if noise_type != "zeros":
+                raise ValueError(
+                    "Empty Latent: init_video starts from a clip -- set noise_type to zeros (the Sampler adds "
+                    "the noise for its start_step; init noise here would bury the clip).")
+            if vae is None:
+                raise ValueError("Empty Latent: init_video is VAE-encoded -- wire the model's video `vae`.")
+            frames, init_note = init_frames(init_video, init_holes, w, h, frame_count)
+            z = vae.encode(frames)
+            if tuple(z.shape[1:]) != tuple(video.shape[1:]):
+                raise ValueError("Empty Latent: the encoded init_video is %s, the latent wants %s -- is `vae` the "
+                                 "MiniMax H3 video VAE?" % (tuple(z.shape), tuple(video.shape)))
+            video = z[:1].to(video.device, dtype=video.dtype).repeat(batch_size, 1, 1, 1, 1)
+
         import comfy.nested_tensor
         samples = comfy.nested_tensor.NestedTensor((video, audio))
         if noise_type != "zeros":
@@ -386,7 +462,7 @@ class ULSEmptyLatent:
               % (src, frame_count, "" if frame_count == 1 else "s",
                  frame_count / float(M.MINIMAX_FPS),
                  M.MINIMAX_FPS, tuple(video.shape), tuple(audio.shape),
-                 uls_noise.noise_log_tag(noise_type, noise_seed), note))
+                 uls_noise.noise_log_tag(noise_type, noise_seed), note + init_note))
         lat = {"samples": samples}
         return (positive, negative, lat,
                 video.shape[4], video.shape[3], w, h)
@@ -416,7 +492,7 @@ class ULSEmptyLatent:
                  batch_size=1, noise_type="zeros", noise_seed=0,
                  noise_strength=1.0, duration_seconds=0.0,
                  vae=None, clip_vision_output=None, start_image=None,
-                 _core=None):
+                 _core=None, init_video=None, init_holes=None):
         # v873: the PARAMETER ORDER is unchanged on purpose. positive/negative
         # became optional SOCKETS, but callers in this tree pass them
         # POSITIONALLY (test_v679 does). Moving them to the end would have been
@@ -434,7 +510,8 @@ class ULSEmptyLatent:
         if key == "minimax_h3":
             return self._minimax_av(positive, negative, width, height, length,
                                     batch_size, noise_type, noise_seed,
-                                    noise_strength, duration_seconds)
+                                    noise_strength, duration_seconds,
+                                    vae=vae, init_video=init_video, init_holes=init_holes)
 
         if key == "wan":
             # v873: WAN is the one lane that consumes the conditioning instead

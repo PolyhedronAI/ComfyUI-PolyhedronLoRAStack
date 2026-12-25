@@ -158,7 +158,8 @@ dur = aud["waveform"].shape[-1] / float(aud["sample_rate"]) if aud else 0
 need(not calls, "R4 only audio wired -> the frame decoder is never called")
 need(aud is not None and abs(dur - SECS) < 0.15, "R4 the video's own track in full length: %.2f s (frames would be %.1f s)"
      % (dur, NF / float(FPS)))
-need(len(out) == 12 and out[9] == "song clip.mp4" and out[11] == os.path.realpath(VID), "R4 the 12-output contract holds")
+# AMENDED v1521: `place` is appended behind video_path (v1519) -- the twelve keep their places
+need(len(out) == 13 and out[9] == "song clip.mp4" and out[11] == os.path.realpath(VID) and out[12] == "", "R4 the 12-output contract holds (+ place)")
 WAV = os.path.join(TMP, "other.wav")
 import wave  # noqa: E402
 with wave.open(WAV, "wb") as w:

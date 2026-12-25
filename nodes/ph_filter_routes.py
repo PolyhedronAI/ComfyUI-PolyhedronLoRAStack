@@ -21,11 +21,11 @@ The node UI (web/js/ph_filter.js) drives these endpoints:
 WHY THESE THREE ARE NOT BEHIND THE LAN LOCK
 The lock added in v367 guards the routes that take a path FROM THE CLIENT and
 resolve it on the host -- those turn a --listen instance into a file browser.
-These three take no such path. Both folders are FIXED, computed from this
-file's own location (`<pack>/luts`, `<pack>/presets`), and the only thing the
-caller supplies is a bare name that is immediately reduced with
-`os.path.basename` and forced to the one permitted extension. Nothing outside
-the pack is reachable even in principle, which is the same reasoning that left
+These three take no such path. The folders are FIXED (nodes/ph_userdata.py:
+ComfyUI's models/luts and user/polyhedron/filter_presets, then the pack's shipped
+ones), and the only thing the caller supplies is a bare name that is immediately
+reduced with `os.path.basename` and forced to the one permitted extension.
+Nothing outside them is reachable even in principle, which is the same reasoning that left
 seq_list / seq_delete / proc_count open in the Media Loader module: a managed
 project directory is not a file browser.
 
@@ -50,14 +50,8 @@ from aiohttp import web
 from server import PromptServer
 
 
-def _pack_dir(name: str) -> str:
-    """<pack>/<name> -- derived from this file, never from the caller."""
-    return os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), name)
-
-
 async def handle_filter_lut(request: web.Request) -> web.Response:
-    """Serve one .cube LUT from the pack's luts/ folder as plain text, so the
+    """Serve one .cube LUT (models/luts, extra paths, the pack's luts/) as plain text, so the
     Polyhedron Filter's live preview can parse and apply the SAME file the
     backend grades with. Name is basename-sanitized and must end in .cube --
     nothing outside luts/ is reachable."""
@@ -67,8 +61,9 @@ async def handle_filter_lut(request: web.Request) -> web.Response:
     name = os.path.basename(name)
     if not name.lower().endswith(".cube"):
         return web.Response(status=400, text="Only .cube files are served")
-    path = os.path.join(_pack_dir("luts"), name)
-    if not os.path.isfile(path):
+    from . import ph_userdata as _UD                 # v413: models/luts first, the pack's shipped luts/ last
+    path = _UD.lut_path(name)
+    if not path:
         return web.Response(status=404, text=f"LUT not found: {name}")
     try:
         with open(path, "r", encoding="utf-8", errors="replace") as f:
@@ -87,8 +82,9 @@ async def handle_filter_preset_get(request: web.Request) -> web.Response:
     name = os.path.basename(name)
     if not name.lower().endswith(".json"):
         return web.Response(status=400, text="Only .json presets are served")
-    path = os.path.join(_pack_dir("presets"), name)
-    if not os.path.isfile(path):
+    from . import ph_userdata as _UD                 # v413: the user's presets first, the pack's shipped ones last
+    path = _UD.filter_preset_path(name)
+    if not path:
         return web.Response(status=404, text=f"Preset not found: {name}")
     try:
         from .ph_filter import _sanitize_preset
@@ -100,8 +96,8 @@ async def handle_filter_preset_get(request: web.Request) -> web.Response:
 
 
 async def handle_filter_preset_post(request: web.Request) -> web.Response:
-    """Save the current look as a preset JSON into the pack's presets/
-    folder. The name is reduced to a safe stem ([A-Za-z0-9_-], spaces to
+    """Save the current look as a preset JSON into the user's own preset
+    folder (ComfyUI/user/polyhedron/filter_presets). The name is reduced to a safe stem ([A-Za-z0-9_-], spaces to
     underscores); the params run through the same _sanitize_preset whitelist
     as the load path."""
     try:
@@ -115,7 +111,8 @@ async def handle_filter_preset_post(request: web.Request) -> web.Response:
     params = _sanitize_preset(body.get("params", {}))
     if not params:
         return web.Response(status=400, text="No storable parameters in body")
-    preset_dir = _pack_dir("presets")
+    from . import ph_userdata as _UD                 # v413: never into the pack folder (an update replaces it)
+    preset_dir = _UD.filter_preset_save_dir()
     fname = stem + ".json"
     try:
         os.makedirs(preset_dir, exist_ok=True)

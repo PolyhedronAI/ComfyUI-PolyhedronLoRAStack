@@ -36,7 +36,16 @@ PRESETS = {
         "alpha": False, "intra": False, "ten_bit": True,
         # grain-tuned so WAN particles/gradients aren't smeared by HEVC's
         # aggressive default in-loop filters (the SaveVideoHQ finding).
-        "opts": {"tune": "grain", "x265-params": "deblock=-3,-3:no-sao"},
+        "opts": {"tune": "grain", "x265-params": "deblock=-3,-3:sao=0"},
+    },
+    # v1585: grain-safe H.264 -- every Windows / browser / phone thumbnails and plays it (no HEVC extension
+    # needed: Frank's PC has none, the H.265 saves showed only the player icon). 8 bit 4:2:0, x264 tuned for
+    # grain, weak deblocking, no psy trellis smear; the quality widget is the crf (16 keeps the grain).
+    "H.264 MP4 (delivery, grain)": {
+        "backend": "pyav", "ext": "mp4", "vcodec": "libx264",
+        "pix_fmt": "yuv420p", "acodec": "aac",
+        "alpha": False, "intra": False, "ten_bit": False,
+        "opts": {"tune": "grain", "profile": "high", "x264-params": "deblock=-2,-2:aq-mode=3"},
     },
     "ProRes 422 HQ (master)": {
         "backend": "pyav", "ext": "mov", "vcodec": "prores_ks",
@@ -180,13 +189,6 @@ def wants_alpha(preset_name, has_mask, image_fmt=None, is_image=False):
     if is_image:
         return image_supports_alpha(image_fmt)
     return bool(preset(preset_name).get("alpha"))
-
-
-def is_ten_bit(pix_fmt):
-    """True for a 10/12/16-bit ffmpeg pixel format name (needs the 16-bit
-    intermediate on the encode side)."""
-    p = (pix_fmt or "").lower()
-    return ("10le" in p) or ("12le" in p) or ("16le" in p) or p.endswith("10") or p.endswith("12")
 
 
 def crf_option(vcodec, quality):
@@ -355,7 +357,109 @@ def sanitize_prefix(prefix, width=0, height=0, now=None):
     return "/".join(parts) if parts else "Polyhedron"
 
 
+def video_codec_tag(p):
+    """v1584: the four-cc a preset's video stream should carry. HEVC in MP4/MOV as 'hvc1' (parameter sets in the
+    sample description): Windows Explorer / Media Foundation and Apple players thumbnail and play only that one;
+    FFmpeg's default 'hev1' showed a blank icon (Frank's FINAL_TRIX_GRAIN, 12.12.). None = the muxer default."""
+    if p.get("vcodec") == "hevc" and p.get("ext") in ("mp4", "mov"):
+        return "hvc1"
+    return None
+
+
+def wants_bt709_tags(p):
+    """v1584: YUV outputs say what they are (BT.709, limited range) -- untagged HEVC left the colour space to the
+    player. RGB (gbrp, FFV1) and alpha masters keep their own."""
+    pf = str(p.get("pix_fmt", ""))
+    return pf.startswith("yuv") and not pf.startswith("yuva")
+
+
+OPUS_RATES = (8000, 12000, 16000, 24000, 48000)
+
+
+def audio_out_rate(acodec, sr):
+    """v1584: a sample rate the audio encoder accepts. libopus knows only 8/12/16/24/48 kHz -- MiniMax H3 audio
+    is 32 kHz, and avcodec_open2 refused it (WebM came out silent). Others keep the source rate."""
+    sr = int(sr)
+    if acodec in ("libopus", "opus") and sr not in OPUS_RATES:
+        return 48000
+    return sr
+
+
 def audio_pass_supported(preset_name):
     """True when the chosen preset actually carries an audio track (the Pillow
     GIF/WebP paths do not)."""
     return preset(preset_name).get("acodec") is not None
+
+
+# v1551: ONE run folder per workflow run -- a Run node names it once, every Save / Mesh Save writes '%run%/02_STEP'
+RUN_DEFAULT_PATTERN = "%date:yyyy-MM-dd%/PH_%date:hhmmss%_%line%_%label%"
+RUN_FALLBACK = "%date:yyyy-MM-dd%/PH_%date:hhmmss%"
+
+
+def _run_token(text):
+    """A line / label as a folder-name part: letters, digits, '-' and '_' (spaces become '_'), upper case."""
+    s = "_".join(str(text or "").strip().split())
+    s = "".join(c for c in s if c.isalnum() or c in "-_")
+    return s.upper().strip("_")
+
+
+def run_folder(line="", label="", pattern=RUN_DEFAULT_PATTERN):
+    """The Run node's pattern with %line% / %label% filled in ('_' runs collapsed, no empty parts); the %date%
+    tokens stay for the save's own clock."""
+    p = str(pattern or RUN_DEFAULT_PATTERN).replace("\\", "/")
+    p = p.replace("%line%", _run_token(line)).replace("%label%", _run_token(label))
+    out = []
+    for seg in p.split("/"):
+        while "__" in seg:
+            seg = seg.replace("__", "_")
+        seg = seg.strip("_ ")
+        if seg:
+            out.append(seg)
+    return "/".join(out) or RUN_FALLBACK
+
+
+def find_run(prompt):
+    """The Run node of an API prompt -> (line, label, pattern), or None when the workflow has none."""
+    if not isinstance(prompt, dict):
+        return None
+    runs = [v for v in prompt.values() if isinstance(v, dict) and v.get("class_type") == "ULSRun"]
+    if not runs:
+        return None
+    if len(runs) > 1:
+        raise ValueError("[PLS] %%run%%: the workflow has %d Run nodes -- keep ONE, it names the run's folder"
+                         % len(runs))
+    i = runs[0].get("inputs", {})
+    return (i.get("line", ""), i.get("label", ""), i.get("pattern", RUN_DEFAULT_PATTERN))
+
+
+def expand_run(prefix, prompt):
+    """'%run%' in a save path -> the run folder named by the workflow's Run node; without a Run node the bare
+    'date/PH_time' folder (the files still land together)."""
+    s = str(prefix or "")
+    if "%run%" not in s:
+        return s
+    r = find_run(prompt)
+    if r:
+        note_run(run_folder(*r))
+    return s.replace("%run%", run_folder(*r) if r else RUN_FALLBACK)
+
+
+# v1553: the run folder the last run's Saves wrote to, on that run's clock -- Polyhedron Snapshot puts its picture
+# of the run there (it asks with the prompt id of the run it shows; another prompt id = no run folder).
+LAST_RUN = {"pid": None, "folder": None}
+
+
+def note_run(folder_pattern):
+    """Remember the run folder of the current queue run (date tokens on the run's clock, made path safe)."""
+    try:
+        LAST_RUN["folder"] = sanitize_prefix(freeze_date_tokens(folder_pattern, now=run_now()))
+        LAST_RUN["pid"] = _current_prompt_id()
+    except Exception:
+        pass
+
+
+def run_folder_of(prompt_id):
+    """The run folder the run `prompt_id` wrote to (relative to output), or None (no Run node, another run)."""
+    if prompt_id and LAST_RUN["pid"] == prompt_id and LAST_RUN["folder"]:
+        return LAST_RUN["folder"]
+    return None

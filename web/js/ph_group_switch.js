@@ -10,14 +10,17 @@
  * group bypasser nodes) breaks the moment a group is renamed or recoloured:
  *  - a group is known by its ID, which the workflow keeps through renaming,
  *    moving and recolouring;
- *  - by default the switch lists EVERY group, in reading order (left to
- *    right, then top to bottom), nested groups indented under their parent;
+ *  - by default the switch lists EVERY group, nested groups indented under
+ *    their parent; v1715: groups whose title starts with a number stand by that
+ *    number, the others after them in reading order (left to right, then top to
+ *    bottom) -- without any number it is the reading order alone;
  *  - x takes a group off THIS switch (its id goes into ph_hidden), "+ all"
- *    (v1332: "N hidden - show all") brings every group back; the hidden
+ *    (v1332: "N hidden - show all", v1712: "Show") brings every group back; the hidden
  *    groups stay listed in grey under the switch's rows, a click on one brings
  *    that group back alone (v1332, Frank 15.11.: a preset switch showed three
  *    rows and nothing said that ten were hidden);
- *    brings every group back; several switches can each carry their own set;
+ *    v1711: after it the same place says "Hide" (v1712) -- the way
+ *    back; several switches can each carry their own set;
  *  - which nodes a group holds is measured at the click, never stored.
  *
  * Per switch: off = bypass or mute; rule = free, or one at a time (switching
@@ -45,6 +48,7 @@ import {
     memberNodes, stateOf, nextOn, setNodes, readingOrder, rivalsOf, boundsOf,
     MODE_BYPASS, MODE_MUTE, SWITCH_TYPE, isPhGroup,
 } from "./ph_groups_core.js";
+import { registerPaintedView } from "./ph_painted_view.js";
 
 export const TITLE = "\u2B21 Polyhedron Group Switch";
 const HEAD_H = 24;
@@ -169,22 +173,86 @@ function sourceBadgeMode() {
     }
 }
 
+// Pure (v1715): the number a group's title starts with -- a circled or bracketed one (\u24EA \u2460 \u2776 \u2474 ...), or digits
+// set off as a number ("01_", "2.", "3)", "4 \u00B7", "05 Load"); null for none ("3D view", "16 mm film", "8 steps").
+export function numberOf(title) {
+    const t = String(title || "").trim();
+    const c = t.codePointAt(0) || 0;
+    if (c === 0x24EA || c === 0x24FF) return 0;
+    for (const [from, to, first] of [[0x2460, 0x2473, 1], [0x2474, 0x2487, 1], [0x2488, 0x249B, 1], [0x24EB, 0x24F4, 11], [0x24F5, 0x24FE, 1],
+        [0x2776, 0x277F, 1], [0x2780, 0x2789, 1], [0x278A, 0x2793, 1], [0x3251, 0x325F, 21], [0x32B1, 0x32BF, 36]]) {
+        if (c >= from && c <= to) return first + c - from;
+    }
+    const m = /^[([]?(\d{1,3})(?:\s*[._:)\]|\u00B7\u2013\u2014](?!\d)|\s+-\s|$)/.exec(t) || /^(0\d{1,2})(?![\d.,])/.exec(t);
+    return m ? Number(m[1]) : null;
+}
+
+// Pure (v1715): the rows by their numbers, each group with what is nested in it; siblings are ordered among themselves.
+export function byNumber(rows) {
+    const root = { kids: [] }, open = [root];
+    for (const row of rows || []) {
+        const it = { row, kids: [] };
+        open.length = Math.min(open.length, row.depth + 1);
+        open[open.length - 1].kids.push(it);
+        open.push(it);
+    }
+    const out = [];
+    (function walk(n) {
+        const keyed = n.kids.map((it, i) => [numberOf(it.row.group.title), i, it]);
+        keyed.sort((a, b) => (a[0] === null) - (b[0] === null) || (a[0] || 0) - (b[0] || 0) || a[1] - b[1]);
+        for (const [, , it] of keyed) { out.push(it.row); walk(it); }
+    })(root);
+    return out;
+}
+
 // Pure: the rows this switch shows.
 export function rowsOf(groups, hidden) {
     const skip = new Set((hidden || []).map(String));
-    return readingOrder(phOnly(groups)).filter((r) => !skip.has(String(r.group.id)));
+    return byNumber(readingOrder(phOnly(groups))).filter((r) => !skip.has(String(r.group.id)));
 }
 
 // Pure: the groups this switch hides -- only groups that still exist (the id
-// of a deleted group is not counted), in reading order.
+// of a deleted group is not counted), in the same order.
 export function hiddenRowsOf(groups, hidden) {
     const want = new Set((hidden || []).map(String));
-    return readingOrder(phOnly(groups)).filter((r) => want.has(String(r.group.id)));
+    return byNumber(readingOrder(phOnly(groups))).filter((r) => want.has(String(r.group.id)));
 }
 
-// Pure: the label of the "show all" chip, null when nothing is hidden.
+// Pure: the label of the chip that lists the hidden groups again, null when nothing is hidden (v1712: plainly "Show";
+// how many there are stands in the tooltip, and the grey rows name them).
 export function hiddenLabel(k) {
-    return k > 0 ? k + " hidden \u00b7 show all" : null;
+    return k > 0 ? "Show" : null;
+}
+
+// Pure (v1711): the way back from "show all". `last` = what that click brought back; the ids whose group is still
+// there, as long as nothing is hidden now -- one click hides exactly these again.
+export function againOf(groups, hidden, last) {
+    if ((hidden || []).length && hiddenRowsOf(groups, hidden).length) return [];
+    return hiddenRowsOf(groups, last).map((r) => String(r.group.id));
+}
+
+// Pure (v1711): what a click on one of the switch's own marks does to its properties (never to the graph).
+export function clickHidden(p, kind, id, groups) {
+    if (kind === "all") return { ph_hidden: [], ph_hidden_last: (p.ph_hidden || []).slice() };
+    if (kind === "again") return { ph_hidden: againOf(groups, p.ph_hidden, p.ph_hidden_last), ph_hidden_last: [] };
+    if (kind === "hide") return { ph_hidden: (p.ph_hidden || []).concat([String(id)]), ph_hidden_last: [] };
+    if (kind === "unhide") return { ph_hidden: (p.ph_hidden || []).filter((h) => String(h) !== String(id)), ph_hidden_last: [] };
+    return {};
+}
+
+// Pure (v1711): what a click does, in words -- the switch is painted, so its marks need a tooltip of their own.
+export function hintOf(hit, off) {
+    const name = hit && hit.group ? "\u201c" + String(hit.group.title || "untitled") + "\u201d" : "";
+    switch (hit && hit.kind) {
+        case "off": return "what 'off' means here: bypass (the nodes are passed by) or mute (they do not run) -- click to change";
+        case "rule": return "free: every group for itself; one at a time: switching one on switches the others off -- click to change";
+        case "all": return "show the hidden groups too -- 'Hide' then takes the same ones off again";
+        case "again": return "take the same groups off this list again, as before 'Show' -- the groups themselves stay as they are";
+        case "hide": return "take " + name + " off this list -- the group itself stays as it is";
+        case "unhide": return "list " + name + " again";
+        case "state": return "switch " + name + " on or off" + (off ? " (off = " + off + ")" : "");
+        default: return "";
+    }
 }
 
 // Pure: the height the node needs for n rows and k hidden groups.
@@ -255,8 +323,8 @@ export function makeClass(LG) {
             const rows = rowsOf(graph._groups || [], this.properties.ph_hidden);
             const hiddenRows = hiddenRowsOf(graph._groups || [], this.properties.ph_hidden);
             const need = heightFor(rows.length, hiddenRows.length);
-            if (this.size[1] !== need) this.size[1] = need;
-            const w = this.size[0];
+            if (!this._phViewW && this.size[1] !== need) this.size[1] = need;
+            const w = this._phViewW || this.size[0];          // v1716: under Nodes 2.0 the width of its view (ph_painted_view.js)
             const hits = [];
             ctx.save();
             ctx.font = "12px Arial";
@@ -269,6 +337,10 @@ export function makeClass(LG) {
             ];
             const hl = hiddenLabel(hiddenRows.length);
             if (hl) chips.push({ kind: "all", label: hl });
+            else {                                             // v1711: and the way back
+                const k = againOf(graph._groups || [], this.properties.ph_hidden, this.properties.ph_hidden_last).length;
+                if (k) chips.push({ kind: "again", label: "Hide" });
+            }
             let cx = PAD;
             for (const c of chips) {
                 const tw = ctx.measureText(c.label).width + 14;
@@ -352,6 +424,22 @@ export function makeClass(LG) {
             this._phHits = hits;
         }
 
+        // v1711: the painted marks say what they do
+        hintAt(pos) {
+            const h = (this._phHits || []).find((q) => pos[0] >= q.x && pos[0] <= q.x + q.w && pos[1] >= q.y && pos[1] <= q.y + q.h);
+            return hintOf(h, this.properties.ph_off);
+        }
+
+        onMouseMove(e, pos) {
+            const cv = app.canvas && app.canvas.canvas, t = this.hintAt(pos);
+            if (cv && cv.title !== t) cv.title = t;
+        }
+
+        onMouseLeave() {
+            const cv = app.canvas && app.canvas.canvas;
+            if (cv) cv.title = "";
+        }
+
         onMouseDown(e, pos) {
             const graph = this.graph || app.graph;
             for (const h of this._phHits || []) {
@@ -359,11 +447,7 @@ export function makeClass(LG) {
                 const p = this.properties;
                 if (h.kind === "off") p.ph_off = p.ph_off === "mute" ? "bypass" : "mute";
                 else if (h.kind === "rule") p.ph_rule = p.ph_rule === "one" ? "free" : "one";
-                else if (h.kind === "all") p.ph_hidden = [];
-                else if (h.kind === "hide") p.ph_hidden = (p.ph_hidden || []).concat([String(h.group.id)]);
-                else if (h.kind === "unhide") {
-                    p.ph_hidden = (p.ph_hidden || []).filter((id) => String(id) !== String(h.group.id));
-                }
+                else if (["all", "again", "hide", "unhide"].includes(h.kind)) Object.assign(p, clickHidden(p, h.kind, h.group && h.group.id, graph._groups || []));
                 else if (h.kind === "state") {
                     const listed = rowsOf(graph._groups || [], p.ph_hidden).map((r) => r.group);
                     switchGroup(graph, h.group, listed, offModeOf(this), p.ph_rule === "one");
@@ -378,10 +462,20 @@ export function makeClass(LG) {
     GroupSwitch.category = "Polyhedron/Utility";
     GroupSwitch.description = "Switches whole groups on and off from anywhere: one row per group, "
         + "known by its id (renaming, moving and recolouring break nothing). x takes a group off this "
-        + "switch; the hidden groups stay listed in grey below, a click brings one back, 'show all' brings every one. Off = bypass or mute; free or one at a time. "
+        + "switch; the hidden groups stay listed in grey below, a click brings one back, 'Show' brings every one and 'Hide' takes the same ones off again. Off = bypass or mute; free or one at a time. "
         + "Frontend only, never runs.";
     return GroupSwitch;
 }
+
+// Pure (v1716): all the switch shows, in one string -- its view under Nodes 2.0 is painted anew when this changes.
+export function signatureOf(node, graph) {
+    const gs = (graph && graph._groups) || [], p = node.properties;
+    return JSON.stringify([p.ph_off, p.ph_rule, p.ph_hidden, p.ph_hidden_last,
+        rowsOf(gs, p.ph_hidden).map((r) => [r.group.id, r.depth, r.group.title, r.group.color, stateOf(nodesOf(graph, r.group))]),
+        hiddenRowsOf(gs, p.ph_hidden).map((r) => [r.group.id, r.group.title])]);
+}
+
+registerPaintedView(SWITCH_TYPE, "ph_switch_view", (node) => node.computeSize()[1], (node) => signatureOf(node, node.graph || app.graph));
 
 app.registerExtension({
     name: "polyhedron.group_switch",

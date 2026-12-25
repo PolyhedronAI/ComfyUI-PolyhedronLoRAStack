@@ -30,6 +30,9 @@ def run(files, driver, timeout=60):
         with open(os.path.join(tmp, "a", "b", "scripts", "app.js"), "w") as f:
             f.write(APP_STUB)
         d = os.path.join(tmp, "a", "b", "web", "js")
+        # v1716: what both nodes import for Nodes 2.0 -- the view itself as it is, the renderer watch (a timer) as a stub
+        files = dict({"ph_painted_view.js": read("ph_painted_view.js"),
+                      "uls_vue_views.js": "export const views = {}; export function registerVueView(t, s) { views[t] = s; } export function refreshVueView() {}\n"}, **files)
         for name, src in files.items():
             with open(os.path.join(d, name), "w", encoding="utf-8") as f:
                 f.write(src)

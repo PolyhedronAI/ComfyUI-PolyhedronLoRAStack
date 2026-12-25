@@ -61,7 +61,7 @@ def main():
     check(re.search(r"ap\.textContent = String\(applyNorm\(uls\?\.apply\)\)", dom) is None,
           "S  the raw apply value is no longer the pill label")
 
-    m = re.search(r'\[data-testid="node-widget"\]:has\(([^)]*)\)\{opacity:\.45\}', par)
+    m = re.search(r'\[data-testid="node-widget"\](?::not\(:has\(\[data-pls-pane\]\)\))?:has\(([^)]*)\)\{opacity:\.45\}', par)   # AMENDED v1702: a row that holds a pane is left alone
     check(m is not None, "S  dim rule present")
     sel = m.group(1) if m else ""
     parts = [p.strip() for p in sel.split(",")]

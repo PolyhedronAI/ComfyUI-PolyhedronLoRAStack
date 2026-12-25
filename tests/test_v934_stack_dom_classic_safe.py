@@ -76,7 +76,7 @@ globalThis.__stubs = {
   applyNorm(x) { return x || "auto"; }, applyNext(x) { return x; },
   showGroupModePopup() {}, openPreviewOverlay() {},
   // v937: the parity pieces the panel now imports (stubs; driven in test_v937)
-  insertRowTrigger() {}, openStackOrderInput() {}, checkConflicts() { return []; },
+  insertRowTrigger() {}, openStackOrderInput() {},
   WEIGHT_HDR_TIP_LINES: ["Weight / CLIP Strength"],
 };
 """
@@ -191,7 +191,7 @@ def build(src):
             + "const { app: _app, openLoraSelect, showWeightInput, newRow, loadLoraList,"
               " getLoraList, applyNorm, applyNext, showGroupModePopup,"
               " openPreviewOverlay, insertRowTrigger, openStackOrderInput,"
-              " checkConflicts, WEIGHT_HDR_TIP_LINES,"
+              " WEIGHT_HDR_TIP_LINES,"
               " GROUP_COLORS, APPLY_INFO } = globalThis.__stubs;\n"   # v949/v950 imports
             + pre + body + HARNESS_TAIL)
 

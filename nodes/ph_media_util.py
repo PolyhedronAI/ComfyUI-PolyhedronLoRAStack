@@ -158,15 +158,6 @@ def natural_sort_key(name):
     return [int(tok) if (i % 2 == 1) else tok for i, tok in enumerate(_NUM_RE.split(s))]
 
 
-def filter_names(names, pattern):
-    """Case-insensitive glob filter on the bare name. '' or '*' -> pass-through."""
-    pat = (pattern or "*").strip() or "*"
-    if pat == "*":
-        return list(names)
-    pl = pat.lower()
-    return [n for n in names if _fnmatch.fnmatch(str(n).lower(), pl)]
-
-
 import re as _re
 
 

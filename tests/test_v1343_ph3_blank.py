@@ -56,7 +56,10 @@ _need(HI.PH3_PICTURE_LABEL == "<Picture %d>: ", "p-h3-image label is <Picture %d
 _need(HI.PICTURE_LABEL == "Picture %d: ", "H3 Image label unchanged")
 try:
     src = open(os.path.join(core, "comfy", "text_encoders", "minimax.py")).read()
-    _need('picture_label="<Picture %d>: "' in src, "Core tokenizer default label is <Picture %d>: ")
+    if "picture_label" in src:
+        _need('picture_label="<Picture %d>: "' in src, "Core tokenizer default label is <Picture %d>: ")
+    else:   # AMENDED v1577: an older Core (before picture_label) writes the label as a fixed text -- the same default
+        _need('add_text("<Picture %d>: "' in src, "Core tokenizer (older, no picture_label) writes <Picture %d>: ")
     ext = open(os.path.join(core, "comfy_extras", "nodes_minimax_h3.py")).read()
     body = ext[ext.index("class PH3ImageConditioning"):]
     body = body[body.index("def execute"):body.index("return io.NodeOutput")]

@@ -1,0 +1,57 @@
+{
+ "count": 144,
+ "facts": {
+  "abrasion": {
+   "badly_drawn": 0,
+   "closest": 1.471,
+   "made": 24,
+   "skipped": [],
+   "too_close": 0,
+   "tries": 24
+  },
+  "dirt": {
+   "badly_drawn": 0,
+   "closest": 0.877,
+   "made": 24,
+   "skipped": [],
+   "too_close": 0,
+   "tries": 24
+  },
+  "dust": {
+   "badly_drawn": 0,
+   "closest": 0.606,
+   "made": 24,
+   "skipped": [],
+   "too_close": 0,
+   "tries": 26
+  },
+  "hair": {
+   "badly_drawn": 0,
+   "closest": 1.299,
+   "made": 24,
+   "skipped": [],
+   "too_close": 0,
+   "tries": 24
+  },
+  "line": {
+   "badly_drawn": 0,
+   "closest": 0.994,
+   "made": 24,
+   "skipped": [],
+   "too_close": 0,
+   "tries": 24
+  },
+  "scratch": {
+   "badly_drawn": 0,
+   "closest": 0.949,
+   "made": 24,
+   "skipped": [],
+   "too_close": 0,
+   "tries": 24
+  }
+ },
+ "kind": "polyhedron.defect_starter",
+ "per_kind": 24,
+ "seed": 1636,
+ "version": 1636
+}

@@ -109,6 +109,7 @@ FILTER_CANON = (
     "harmonize_seam",     # v1323 -- appended
     "harmonize_window",   # v1324 -- appended
     "sharpen_masking",    # v1329 -- appended; part of the last stage
+    "harmonize_reference",  # v1530 -- appended; which pixels of harmonize_to count
 )
 
 # Long edge of the in-node preview image (px). The preview is a downscaled
@@ -116,8 +117,19 @@ FILTER_CANON = (
 PREVIEW_MAX_EDGE = 768
 
 _PACK_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LUT_DIR = os.path.join(_PACK_ROOT, "luts")
-PRESET_DIR = os.path.join(_PACK_ROOT, "presets")
+LUT_DIR = os.path.join(_PACK_ROOT, "luts")          # v1569: the pack's SHIPPED LUTs only -- see ph_userdata
+PRESET_DIR = os.path.join(_PACK_ROOT, "presets")    # v1569: the pack's SHIPPED presets only
+try:
+    from . import ph_userdata as _UD
+except ImportError:                                  # loaded as a plain module by the guards
+    import sys as _sys                               # v1575: the module's own folder, also when run isolated
+    _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ph_userdata as _UD
+try:
+    _UD.register_lut_folder()
+    _UD.rescue_pack_files()
+except Exception as _e:
+    print("[PLS] Polyhedron Filter: user folders not set up (%s)" % _e)
 
 
 # ---------------------------------------------------------------------------
@@ -650,7 +662,7 @@ def _load_lut(name):
     'none', missing or malformed (the caller degrades honestly)."""
     if not name or name == "none":
         return None
-    path = os.path.join(LUT_DIR, os.path.basename(name))
+    path = _UD.lut_path(name) or os.path.join(LUT_DIR, os.path.basename(name))
     try:
         key = (path, os.path.getmtime(path))
     except OSError:
@@ -664,16 +676,6 @@ def _load_lut(name):
             print("[PLS] Polyhedron Filter: LUT unusable (%s): %s" % (name, e))
             return None
     return _LUT_CACHE[key]
-
-
-def _list_files(folder, ext):
-    """Sorted file names with the given extension inside folder; [] if the
-    folder is missing or unreadable. Pure listing, no side effects."""
-    try:
-        names = [n for n in os.listdir(folder) if n.lower().endswith(ext)]
-    except OSError:
-        return []
-    return sorted(names)
 
 
 class ULSFilter:
@@ -692,15 +694,15 @@ class ULSFilter:
         "own surroundings (both: only the masked area takes the reference). "
         "The color controls act on the IMAGE output and move the preview "
         "live; the divider compares the original (left) against the graded "
-        "result (right). A .cube LUT from the pack's luts/ folder is applied "
+        "result (right). A .cube LUT from ComfyUI/models/luts is applied "
         "after the color controls, the unsharp mask last. Presets load from and "
-        "save to the pack's presets/ folder and set the sliders directly."
+        "save to ComfyUI/user/polyhedron/filter_presets and set the sliders directly."
     )
 
     @classmethod
     def INPUT_TYPES(cls):
-        luts = ["none"] + _list_files(LUT_DIR, ".cube")
-        presets = ["none"] + _list_files(PRESET_DIR, ".json")
+        luts = ["none"] + _UD.lut_names()                  # v1569: models/luts + extra paths + the pack's
+        presets = ["none"] + _UD.filter_preset_names()     # v1569: user/polyhedron/filter_presets + the pack's
         return {
             "required": {
                 "image": ("IMAGE",),
@@ -725,7 +727,7 @@ class ULSFilter:
                 "hue_shift": ("FLOAT", {"default": 0.0, "min": -180.0, "max": 180.0, "step": 1.0,
                               "tooltip": "Rotates all hues around the colour wheel by the given degrees. 0 is neutral. Click-drag to scrub live."}),
                 "lut_name": (luts, {"default": "none",
-                             "tooltip": "3D LUT (.cube) applied after the colour controls. Files are read from this pack's luts/ folder; 'none' skips the LUT."}),
+                             "tooltip": "3D LUT (.cube) applied after the colour controls. Your LUTs go into ComfyUI/models/luts (or a 'luts' entry of extra_model_paths.yaml) -- they survive pack updates; the pack's own luts/ only ships defaults. 'none' skips the LUT."}),
                 "lut_strength": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1.0, "step": 0.01,
                                  "tooltip": "Blend between the ungraded (0) and fully LUT-graded (1) image. Only used when a LUT is selected. Click-drag to scrub live."}),
                 "sharpen_amount": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 4.0, "step": 0.05,
@@ -733,7 +735,7 @@ class ULSFilter:
                 "sharpen_radius": ("FLOAT", {"default": 1.0, "min": 0.5, "max": 5.0, "step": 0.1,
                                    "tooltip": "Unsharp-mask blur radius in pixels. Larger values sharpen coarser detail. Click-drag to scrub live."}),
                 "preset": (presets, {"default": "none",
-                           "tooltip": "Named parameter set from this pack's presets/ folder. Loading a preset sets the sliders; they stay freely adjustable afterwards."}),
+                           "tooltip": "Named parameter set: yours from ComfyUI/user/polyhedron/filter_presets, the pack's shipped ones from its presets/ folder. Loading a preset sets the sliders; they stay freely adjustable afterwards."}),
                 "auto_mode": (AUTO_CHOICES, {"default": "off",
                               "tooltip": "Automatic correction, measured once per run over the whole batch (no flicker on video) and applied FIRST, before every slider: grey-world white balance, brightness toward mid grey, a flat picture stretched, a dull one saturated. neutral / high / ultra take a growing share. The sliders shape the result by hand on top."}),
                 "sharpen_threshold": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 32.0, "step": 1.0,
@@ -754,6 +756,8 @@ class ULSFilter:
                                      "tooltip": "'to reference' on a clip only: 0 = one correction for the whole clip. A number of frames = the correction FOLLOWS the clip: every frame's colour is measured, smoothed over this many frames (centred) and moved onto the reference -- for clips that drift (warm at the start, grey later). Large enough not to flicker: about 2-4 seconds of frames (48-96 at 24 fps)."}),
                 "sharpen_masking": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 1.0, "step": 0.05,
                                     "tooltip": "Unsharp-mask edge masking, as 'Masking' in Lightroom: 0 = sharpen everything; higher values sharpen only contours (eyes, lashes, lips, hair, hems) and leave fine texture such as skin pores and grain as it is. 0.5-0.8 for portraits. Click-drag to scrub live."}),
+                "harmonize_reference": (["whole picture", "figure on a flat ground"], {"default": "whole picture",
+                                        "tooltip": "'to reference' only: which pixels of harmonize_to are measured. 'whole picture' = all of them (a photo, a room). 'figure on a flat ground' = only the figure -- the colour that holds most of the picture's border is the ground and is left out (a turnaround view on a flat backdrop: its blue would otherwise pull the colour). Pair it with harmonize_mask = the image's own figure."}),
             },
             "optional": {
                 "detail_source": ("IMAGE", {"tooltip": "The picture BEFORE the processing that lost detail (the original of an edit, restore or re-render at the SAME size). Its lost contours are carried back onto image, first in the pipeline. One frame for all, or one per frame."}),
@@ -774,7 +778,7 @@ class ULSFilter:
               auto_mode="off", sharpen_threshold=0.0, detail_amount=1.0,
               harmonize="auto", harmonize_amount=1.0, harmonize_ring=8,
               harmonize_tone="colour and light", harmonize_seam=32, harmonize_window=0,
-              sharpen_masking=0.0,
+              sharpen_masking=0.0, harmonize_reference="whole picture",
               detail_source=None, harmonize_to=None, harmonize_mask=None):
         # Color pipeline + LUT + sharpen stages are ACTIVE (ground truth:
         # _grade_np -> _apply_lut_np -> _sharpen_np). The preset widget is
@@ -830,8 +834,14 @@ class ULSFilter:
                 if harmonize_to is not None:
                     ref = (harmonize_to.detach().cpu().numpy() if hasattr(harmonize_to, "detach")
                            else np.asarray(harmonize_to, dtype=np.float32))
+                rmask = None
+                if ref is not None and str(harmonize_reference).startswith("figure"):   # v1530
+                    rr = ref if ref.ndim == 4 else ref[None]
+                    rmask = _harm.figure_on_flat(rr)
+                    print("[PLS] Polyhedron Filter: harmonize_to -- the figure only, %.1f %% of the reference's pixels"
+                          % (100.0 * float(rmask.mean())))
                 plan = _harm.measure(src0, mode, int(harmonize_ring), harmonize_tone, ref, hmask, int(harmonize_seam),
-                                     int(harmonize_window))
+                                     int(harmonize_window), ref_mask=rmask)
                 hnote = _harm.describe(plan)
                 if plan.get("mode") != "off":
                     harm = plan

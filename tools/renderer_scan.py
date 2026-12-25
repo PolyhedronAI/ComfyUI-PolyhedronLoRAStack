@@ -68,6 +68,14 @@ SIGNALS = {
 # options.hidden rule.
 NOT_A_NODE_UI = {"uls_compat.js", "uls_vue_hidden.js"}
 
+# v1563: a class named only in a type comparison (`n.type === "ULSRun"` -- the
+# Snapshot asks whether a Run node is in the graph, v1553) is a REFERENCE, not
+# that class's UI. Counted as a binding it made ULSRun hand-drawn (ph_snapshot.js
+# draws the Snapshot's switch) and test_v921 demanded the renderer notice for a
+# node that paints nothing. Stripped before the class census; on the v1562 tree
+# this changes ULSRun and nothing else.
+TYPE_REF_RE = re.compile(r'\.type\s*===?\s*"[A-Za-z0-9_]+"')
+
 
 def node_ids(root):
     """The node id census, from whichever NODE_IDS baseline the tree carries."""
@@ -100,7 +108,7 @@ def scan(root):
             continue
         src = open(os.path.join(jsdir, name), encoding="utf-8",
                    errors="replace").read()
-        targets = {t for t in ID_RE.findall(src) if t in idset}
+        targets = {t for t in ID_RE.findall(TYPE_REF_RE.sub("", src)) if t in idset}
         if not targets:
             continue
         sig = {k: len(re.findall(v, src)) for k, v in SIGNALS.items()}

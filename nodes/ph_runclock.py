@@ -107,10 +107,12 @@ class _RunClock:
         self.t0 += dt
         return dt
 
-    def post(self, key, units, weight):
+    def post(self, key, units, weight, warmup=False):
         self.posts[key] = {"kind": key.split(":", 1)[0], "units": int(units),
                            "done": 0, "weight": float(max(1e-9, weight)),
                            "rate": None, "spent": 0.0}
+        if warmup:
+            self.warmup(key)                  # v1495
 
     def prior(self, key, seconds):
         """v1050: a LEARNED estimate (seconds per unit) for a post that has not
@@ -120,6 +122,17 @@ class _RunClock:
         learned decode estimate (2:15) sat unused; it took 2:28."""
         if key in self.posts and seconds:
             self.posts[key]["prior"] = float(seconds)
+
+    def warmup(self, key):
+        """v1495: the FIRST unit of this post carries a one-off cost -- the model's
+        warm-up (MiniMax H3: step 1 ~200 s, steps 2-8 ~54 s, Frank 04.12.). Its
+        seconds stay in `spent` (the wall is the wall), but it does not set the
+        rate, and the whole-run extrapolation leaves it out: the eta says nothing
+        (None) until a normal step has measured itself. Without this the sampler
+        printed 'run eta ~23:45' after step 1 for a run that took 10:04, and Frank
+        killed it. Opt-in per post; every other post keeps the v567 law."""
+        if key in self.posts:
+            self.posts[key]["warmup"] = True
 
     def resize(self, key, units):
         """The pixel pass may clamp its own chunk count for VRAM (v565); the
@@ -156,6 +169,11 @@ class _RunClock:
         if p["done"] >= p["units"]:
             self.push()
             return False                      # a tail, not a step
+        if p.get("warmup") and p["done"] == 0 and p["units"] > 2:
+            p["done"] = 1                     # v1495: the warm-up unit -- counted, not a rate
+            p["warm_s"] = seconds
+            self.push()
+            return True
         p["done"] += 1
         p["rate"] = (seconds if p["rate"] is None
                      else 0.5 * p["rate"] + 0.5 * seconds)
@@ -191,8 +209,10 @@ class _RunClock:
             else:
                 rem += left * r
         if unresolved > 0.0:
-            wd = sum(q["done"] * q["weight"] for q in self.posts.values())
-            sd = sum(q["spent"] for q in self.posts.values())
+            # v1495: a post that has only its warm-up unit says nothing about the rate
+            live = [q for q in self.posts.values() if not (q.get("warm_s") is not None and q["rate"] is None)]
+            wd = sum(q["done"] * q["weight"] for q in live)
+            sd = sum(q["spent"] for q in live)
             if wd > 0.0:
                 rem += unresolved * (sd / wd)     # rung 3: extrapolate
             else:

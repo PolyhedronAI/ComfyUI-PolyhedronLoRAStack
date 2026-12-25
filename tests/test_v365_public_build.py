@@ -3,7 +3,7 @@
 
 Rewritten in v388 (the cut without legacy rules). What it holds:
 
-  N  the node set: 53 node ids (v392: + the six nodes of the fox templates' H3 chain; v394: + Control Fit / Map, Apply
+  N  the node set: 61 node ids (v413: + the film line's seven and Models; v392: + the six nodes of the fox templates' H3 chain; v394: + Control Fit / Map, Apply
      Control, Blend, Transition Check; v407: + Image Reference), each registered behind its own import flag, each with a display name;
      the V3 registry imports only modules this build ships and maps only registered nodes
   R  the routes: every /uls/... or /pls/... path any web/js file calls is registered by some module of
@@ -42,7 +42,7 @@ INIT = _read("__init__.py")
 
 # --- N: the node set ------------------------------------------------------------------------------
 ids = sorted(set(re.findall(r'NODE_CLASS_MAPPINGS\["(\w+)"\]', INIT)) | set(re.findall(r'^\s+"(\w+)":\s+\w+,', INIT, re.M)))
-_need(len(ids) == 53, "N  53 node ids registered (%d)" % len(ids))
+_need(len(ids) == 61, "N  61 node ids registered (%d)" % len(ids))
 base = [l.strip() for l in open(os.path.join(ROOT, [f for f in os.listdir(ROOT) if f.startswith("NODE_IDS_baseline_v")][0]),
                                 encoding="utf-8") if l.strip() and not l.startswith("#")]
 _need(sorted(base) == ids, "N  the registered ids are exactly the NODE_IDS baseline")
@@ -67,7 +67,7 @@ _need(not missing, "R  every /uls|/pls path a frontend calls is registered %r" %
 ROUTE_MODULES = {"uls_routes": "register_routes", "ph_media_routes": "register_media_routes",
                  "ph_sampler_routes": "register_sampler_routes", "ph_filter_routes": "register_filter_routes",
                  "ph_sigma_routes": "register_sigma_routes", "ph_basics_routes": "register_basics_routes",
-                 "ph_world_weights": "register_weights_routes", "ph_cine_timeline": "register_timeline_routes"}
+                 "ph_world_weights": "register_weights_routes", "ph_film_routes": "register_film_routes", "ph_cine_timeline": "register_timeline_routes"}
 for mod, fn in ROUTE_MODULES.items():
     src = _read("nodes", mod + ".py")
     _need(("def %s(" % fn) in src and ("%s()" % fn) in INIT, "R  %s.%s() exists and __init__.py calls it" % (mod, fn))

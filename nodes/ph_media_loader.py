@@ -25,7 +25,9 @@ Outputs:
                                   Batch Pipeline Source as its navigator; empty in
                                   modes without a single source file)
   audio        — AUDIO           (Stufe B: the paired audio decoded to
-                                  {waveform,sample_rate}; None if none paired)
+                                  {waveform,sample_rate}; v1630: nothing paired ->
+                                  a video's own sound, for exactly the frames that
+                                  come out; None for a silent clip or a still)
   video_audio  — VIDEO           (Stufe B: the visual's frames muxed with the
                                   paired audio — wire to SaveVideo for an mp4 with
                                   a sound track; None if no audio paired)
@@ -45,6 +47,8 @@ video is selected and cv2 is absent, the node raises a clear, actionable error
 instead of failing obscurely. Images never need cv2.
 
 `media_ref` is JSON: {"folder": <abs dir>, "file": <name>, "kind": "image"|"video"|"audio"}.
+A GIF goes down either path (v1597: the Selection has the handle): kind "image" = its first frame as a still,
+kind "video" = every frame as a clip, a transparent GIF with its alpha as the mask.
 The folder is an absolute path the user pinned; this node is a LOCAL tool, so it
 reads from anywhere the user points it (the file is realpath-checked to exist).
 """
@@ -963,6 +967,87 @@ def _companion_audio_windowed(media_ref, trim_start, trim_end, seconds):
         return None
 
 
+# v1630: the clip's own sound on `audio`. Nothing paired used to mean None: Firefox splits a picked
+# video's track by itself (v473), Chrome / Edge cannot see it, and batch processing had no sound at all.
+_RATE_EPS = 0.005           # 23.976 -> 24 is no retiming; from 0.5 % on the sound goes along with the picture
+
+
+def _track_choice(media_ref):
+    """What `audio` carries for a video: "own" = nothing paired, the clip's own sound; "split" = the picked
+    video's own track stands in the audio pane, untrimmed there -- the same sound; "paired" = another file, or
+    a track with a trim of its own (that trim rules, v464); "off" = switched off in the pane, or not wired."""
+    try:
+        ref = json.loads(media_ref) if media_ref else {}
+    except Exception:
+        ref = {}
+    if not isinstance(ref, dict):
+        ref = {}
+    a = _audio_ref_from(media_ref)
+    if a is not None:
+        same = (a["file"] == str(ref.get("file", "")) and ref.get("kind") != "audio" and
+                os.path.normcase(os.path.realpath(a["folder"])) == os.path.normcase(os.path.realpath(str(ref.get("folder", "")))))
+        return "split" if (same and a["trimStart"] <= 0 and a["trimEnd"] <= 0) else "paired"
+    outs = ref.get("outs")
+    if ref.get("audioOff") or (isinstance(outs, list) and 3 not in outs):
+        return "off"
+    return "own"
+
+
+def _own_track(path, n, fps, skip=0, head=0.0, forced=False):
+    """The sound of the video `path` for exactly the n frames the loader hands out at `fps`: from the first
+    frame that was kept (frame_skip, then the trim's head), as long as these frames last in the file, decoded
+    no further. A forced rate other than the file's retimes the picture, so the sound is stretched along (pitch kept).
+    None when there is no track or it cannot be read -- a silent clip never breaks the graph."""
+    if not _HAS_AV or not path or int(n) < 1:
+        return None
+    try:
+        with av.open(path) as c:
+            if not c.streams.audio or not c.streams.video:
+                return None
+            vs, st = c.streams.video[0], c.streams.audio[0]
+            native = (float(vs.average_rate or 0.0) if forced else 0.0) or float(fps or 0.0)
+            if native <= 0.0:
+                return None
+            v0 = float(vs.start_time * vs.time_base) if vs.start_time is not None else 0.0
+            first = max(0, int(skip)) + max(0, int(round(max(0.0, float(head or 0.0)) * native)))
+            t0, secs = first / native, int(n) / native
+            sr, ch = int(st.codec_context.sample_rate), int(st.channels)
+            parts, have, a0 = [], 0, None
+            for frame in c.decode(st):
+                if a0 is None:
+                    a0 = (float(frame.pts * frame.time_base) if frame.pts is not None else 0.0) - v0
+                buf = torch.from_numpy(frame.to_ndarray())
+                if buf.shape[0] != ch:
+                    buf = buf.view(-1, ch).t()
+                parts.append(buf)
+                have += int(buf.shape[-1])
+                if a0 + have / sr >= t0 + secs:
+                    break
+        if not parts:
+            return None
+        wav = _f32_pcm(torch.cat(parts, dim=1))
+        i0 = int(round((t0 - a0) * sr))
+        if i0 < 0:                                          # the track starts after the picture
+            wav = torch.cat([torch.zeros(ch, -i0, dtype=wav.dtype), wav], dim=1)
+        else:
+            wav = wav[:, i0:]
+        aud = {"waveform": wav.unsqueeze(0), "sample_rate": sr}
+        if int(wav.shape[-1]) < 1:                          # the track ended before this window
+            return _fit_audio({"waveform": torch.zeros(1, ch, 1), "sample_rate": sr}, int(n) / (float(fps) or native))
+        aud = _fit_audio(aud, secs)
+        rate = float(fps) if fps and float(fps) > 0 else native
+        if abs(rate / native - 1.0) >= _RATE_EPS:
+            from .ph_audio_stretch import stretch_audio
+            aud = stretch_audio(aud, rate / native)
+            print("[PLS] MediaLoader: '%s' plays at %.3f instead of %.3f fps -- its sound is stretched along "
+                  "(keep_input_fps leaves both as they are)" % (os.path.basename(path), rate, native))
+        return _fit_audio(aud, int(n) / rate)
+    except Exception as e:
+        print("[PLS] MediaLoader: '%s' -- its own sound could not be read (%s); `audio` stays empty"
+              % (os.path.basename(str(path)), e))
+        return None
+
+
 def _make_muxed_video(image_t, fps, audio):
     """Stufe B: a NEW VIDEO = the visual's frames + the paired audio, built via the
     native comfy_api VIDEO type. Wire it to SaveVideo for an mp4 with a sound
@@ -1106,7 +1191,7 @@ def _video_trim_of(media_ref):
 
 
 def _emit(media_ref, image_t, mask_t, n, fps, kind, path, file, eff_force_fps,
-          batch_info=""):
+          batch_info="", skip=0, head=0.0, picked=True):
     """Finalize one decoded clip into the 12-output contract — the single tail shared by all
     three load() paths. Callers pass the decoded tensors plus the per-path discriminators; every
     per-path difference is derived from `kind` here, so the W/H, audio-pairing, timing and mux
@@ -1122,10 +1207,20 @@ def _emit(media_ref, image_t, mask_t, n, fps, kind, path, file, eff_force_fps,
     Returns the contract tuple:
       (IMAGE, MASK, VIDEO, AUDIO, VIDEO(muxed), frame_count, fps, width, height, filename,
       batch_info, video_path).
+
+    v1630: skip / head = the frame_skip and the trim head (s) the frames were decoded with, for the clip's
+    own sound; picked False = batch processing, where the file is not the one clicked in the pane.
     """
     # W/H come straight from the decoded tensor [N,H,W,3], captured BEFORE _fit_clip re-times.
     h, w = int(image_t.shape[1]), int(image_t.shape[2])
-    aud = _decode_paired_audio(media_ref)
+    track = _track_choice(media_ref)
+    # v1630: the clip's own sound, for exactly the frames that come out. A split track (v473) is the same
+    # sound and belongs to the clicked clip -- never onto the other files of a batch.
+    own = _own_track(path, n, fps, skip, head, eff_force_fps > 0) if (kind == "video" and track in ("own", "split")) else None
+    if track == "split" and (own is not None or not picked):
+        aud = own if kind == "video" else None
+    else:
+        aud = _decode_paired_audio(media_ref)
     is_still = (kind != "audio") and int(image_t.shape[0]) == 1
     # v478: a multi-frame image-batch with force_fps=0 has no native rate — fall back to
     # _BATCH_VIDEO_FPS (16, the silent-batch rate _make_video uses), NOT _DEFAULT_CLIP_FPS (24),
@@ -1169,7 +1264,7 @@ def _emit(media_ref, image_t, mask_t, n, fps, kind, path, file, eff_force_fps,
     # video, image-batch) muxes the v464-trimmed `aud` exactly as before. The video trim is the
     # master clip lever for `video_audio`; the audio follows it. The standalone `audio` output
     # keeps the independent v464 trim regardless.
-    _mux_audio = ((_companion_audio_windowed(media_ref, _vts, _vte, (n / fps) if fps > 0 else 0.0) or aud)
+    _mux_audio = aud if (track == "split" and own is not None) else ((_companion_audio_windowed(media_ref, _vts, _vte, (n / fps) if fps > 0 else 0.0) or aud)
                   if (_vtrimmed and aud is not None) else aud)
     # the muxed VIDEO needs real visual frames -> skip it for an audio-only pick (the placeholder
     # frame isn't a visual); the AUDIO output still carries it.
@@ -1180,6 +1275,8 @@ def _emit(media_ref, image_t, mask_t, n, fps, kind, path, file, eff_force_fps,
     # guard, and Still+Audio (v486) / video+companion (v487) yield a non-None mux so `or video` never
     # fires there (no regression). Appended (not wrapped) so it does not disturb the v459/v487/v488
     # source guards that pin the muxed-video line.
+    if track == "own":
+        aud = own                   # only `audio`: `video` carries its own track anyway, and video_audio follows it
     vmux = None if kind == "audio" else _make_muxed_video(image_t, fps, _mux_audio) or video
     return (image_t, mask_t, video, aud, vmux, int(n), float(fps), w, h, file,
             str(batch_info or ""),
@@ -1188,6 +1285,37 @@ def _emit(media_ref, image_t, mask_t, n, fps, kind, path, file, eff_force_fps,
             # and wire it). Empty in modes without a single source file
             # (image-batch / sequence), exactly like `filename`.
             os.path.realpath(path) if path else "")
+
+
+PLACE_KEY = "ph-place"            # v1519: the PNG text key of the Adventure's packet (core/place.js PLACE_KEY)
+
+
+def png_place(path):
+    """v1519 (Linie P, P4): the Adventure editor's packet (ph-place/1) out of a room picture's PNG text -- the text
+    under the key "ph-place", as it stands, for Scene Target's `points`. "" when the file is no PNG, holds no such
+    text or cannot be read (a picture without a packet is the normal case, never an error)."""
+    if not path or os.path.splitext(str(path))[1].lower() != ".png" or not os.path.isfile(path):
+        return ""
+    try:
+        with Image.open(path) as im:
+            im.load()                                   # text chunks behind the pixels are read with them
+            txt = (getattr(im, "text", None) or {}).get(PLACE_KEY) or im.info.get(PLACE_KEY) or ""
+    except Exception as e:
+        print("[PLS] MediaLoader: '%s' -- its PNG text could not be read (%s); `place` stays empty"
+              % (os.path.basename(str(path)), e))
+        return ""
+    txt = str(txt).strip()
+    if txt:
+        print("[PLS] MediaLoader: '%s' carries a packet of the Adventure editor (%d characters) -> `place`"
+              % (os.path.basename(str(path)), len(txt)))
+    return txt
+
+
+def _with_place(res):
+    """v1519: APPENDED LAST -- the packet inside the loaded file (single mode: the file `video_path` names)."""
+    if isinstance(res, tuple) and len(res) == 12:
+        return res + (png_place(res[11]),)
+    return res
 
 
 class ULSMediaLoader:
@@ -1265,9 +1393,9 @@ class ULSMediaLoader:
                 "on_empty": (["placeholder", "error"], {
                     "default": "placeholder",
                     "tooltip": "When there is NOTHING to load (no selection, empty or "
-                               "empty-filtered folder, vanished file): emit a built-in "
-                               "placeholder frame instead of a hard error. Misconfiguration "
-                               "and decode failures always error."}),
+                               "empty-filtered folder): emit a built-in placeholder frame "
+                               "instead of a hard error. A selected file that is missing, "
+                               "misconfiguration and decode failures always error."}),
             },
             # UNIQUE_ID lets load()/IS_CHANGED key the per-node batch-processing
             # cursor. ComfyUI injects it at runtime, so older graphs need nothing
@@ -1279,9 +1407,10 @@ class ULSMediaLoader:
             },
         }
 
-    RETURN_TYPES = ("IMAGE", "MASK", "VIDEO", "AUDIO", "VIDEO", "INT", "FLOAT", "INT", "INT", "STRING", "STRING", "STRING")
+    RETURN_TYPES = ("IMAGE", "MASK", "VIDEO", "AUDIO", "VIDEO", "INT", "FLOAT", "INT", "INT", "STRING", "STRING", "STRING",
+                    "STRING")
     RETURN_NAMES = ("image", "mask", "video", "audio", "video_audio", "frame_count", "fps",
-                    "width", "height", "filename", "batch_info", "video_path")
+                    "width", "height", "filename", "batch_info", "video_path", "place")
     FUNCTION = "load"
     CATEGORY = "Polyhedron/IO"
 
@@ -1369,16 +1498,16 @@ class ULSMediaLoader:
         file) becomes the built-in placeholder frame; 'error' restores the old
         strict behaviour. Real defects always raise (see _NothingToLoad)."""
         try:
-            return self._load_strict(media_ref, frame_load_cap, frame_skip,
-                                     force_fps, batch_config, proc_config,
-                                     node_id, keep_input_fps)
+            return _with_place(self._load_strict(media_ref, frame_load_cap, frame_skip,
+                                                 force_fps, batch_config, proc_config,
+                                                 node_id, keep_input_fps))
         except _NothingToLoad as e:
             if str(on_empty) != "placeholder":
                 raise
             print(f"{e} -> emitting the built-in placeholder (on_empty=placeholder).")
             image_t, mask_t, n, fps = _placeholder_media()
-            return _emit("", image_t, mask_t, n, fps, "image", None, "", 0.0,
-                         batch_info="Single: (placeholder)")
+            return _with_place(_emit("", image_t, mask_t, n, fps, "image", None, "", 0.0,
+                                     batch_info="Single: (placeholder)"))
 
     def _load_strict(self, media_ref="", frame_load_cap=0, frame_skip=0, force_fps=0.0,
                      batch_config="", proc_config="", node_id=None,
@@ -1454,7 +1583,7 @@ class ULSMediaLoader:
                   f"'{file}' ({kind}, {image_t.shape[2]}x{image_t.shape[1]})"
                   f"{' — last' if is_last else ''}")
             return _emit(media_ref, image_t, mask_t, n, fps, kind, path, file,
-                         eff_force_fps, batch_info=binfo)
+                         eff_force_fps, batch_info=binfo, skip=max(0, int(frame_skip)), picked=False)
 
         cfg = ucfg
 
@@ -1498,8 +1627,10 @@ class ULSMediaLoader:
                                  "or empty selection)")
         path = os.path.realpath(os.path.join(folder, file))
         if not os.path.isfile(path):
-            raise _NothingToLoad(f"[PLS] MediaLoader: the selected file vanished from disk: {path} -- put it back "
-                                 f"there or pick another picture in this loader")
+            # v1527 (Frank, 06.12.): a NAMED file that is not there is a defect, never an empty state -- the
+            # placeholder let two Z3 runs go through on the wrong picture. Hard error, whatever on_empty says.
+            raise FileNotFoundError(f"[PLS] MediaLoader: the selected file vanished from disk: {path} -- put it back "
+                                    f"there or pick another picture in this loader")
 
         kind = str(ref.get("kind", "")) or _kind_for(file)
         if kind == "video" and _audio_only(ref):
@@ -1524,4 +1655,5 @@ class ULSMediaLoader:
         # single mode emits the one clicked file; W/H, audio pairing, the audio-only
         # _fit_clip skip and the mux rules all live in _emit (the shared finalizer).
         return _emit(media_ref, image_t, mask_t, n, fps, kind, path, file,
-                     eff_force_fps, batch_info=f"Single: {file}")
+                     eff_force_fps, batch_info=f"Single: {file}", skip=max(0, int(frame_skip)),
+                     head=float(ref.get("vtrimStart") or 0.0))

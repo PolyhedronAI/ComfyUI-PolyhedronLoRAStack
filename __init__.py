@@ -201,7 +201,7 @@ try:
 except Exception as e:
     print(f"[PLS] ✗ Polyhedron Reference Board unavailable — import failed: {e!r}")
 try:
-    from .nodes.ph_note import ULSNote
+    from .nodes.ph_note import ULSNote, ULSModels
     _NOTE_OK = True
 except Exception as e:
     print(f"[PLS] ✗ Polyhedron Note unavailable — import failed: {e!r}")
@@ -378,6 +378,8 @@ if _RBOARD_OK:
 if _NOTE_OK:
     NODE_CLASS_MAPPINGS["ULSNote"] = ULSNote
     NODE_DISPLAY_NAME_MAPPINGS["ULSNote"] = "⬡ Polyhedron Note"
+    NODE_CLASS_MAPPINGS["ULSModels"] = ULSModels
+    NODE_DISPLAY_NAME_MAPPINGS["ULSModels"] = "⬡ Polyhedron Models"
 if _TIMELINE_OK:
     NODE_CLASS_MAPPINGS["ULSCineTimeline"] = ULSCineTimeline
     NODE_DISPLAY_NAME_MAPPINGS["ULSCineTimeline"] = "⬡ Polyhedron Cine Timeline"
@@ -496,11 +498,65 @@ if _CONTROL_OK:
     NODE_CLASS_MAPPINGS["ULSApplyControl"] = ULSApplyControl
     NODE_DISPLAY_NAME_MAPPINGS["ULSApplyControl"] = "\u2b21 Polyhedron Apply Control"
 
+# v413: the film line -- grain, dust, scratches, light leaks and the projector, all from numbers.
+#   Film Emulsion + Grain Extract: the picture rebuilt from dye clouds; grain measured from a scan
+#   Defect Generator / Defect Bank -> Film Composer (timeline) -> FX Film: a worn print; FX Sample Clip: a test picture
+_EMULSION_OK = _FILM_OK = False
+try:
+    from .nodes.ph_film_emulsion import ULSFilmEmulsion
+    from .nodes.ph_grain_profile import ULSGrainExtract
+    _EMULSION_OK = True
+except Exception as _e:
+    print(f"[PolyhedronLoRAStack] Film Emulsion / Grain Extract unavailable: {_e}")
+try:
+    from .nodes.ph_film_defects import ULSDefectBank
+    from .nodes.ph_film_generator import ULSDefectGenerator, register_generator_routes as _reg_film_generator
+    from .nodes.ph_film_monitor import ULSFilmMonitor, register_monitor_routes as _reg_film_monitor
+    from .nodes.ph_film_match import register_match_routes as _reg_film_match
+    from .nodes.ph_fx_nodes import ULSFXFilm, ULSFXSampleClip, register_fx_routes as _reg_fx
+    _FILM_OK = True
+except Exception as _e:
+    print(f"[PolyhedronLoRAStack] Film nodes unavailable: {_e}")
+if _EMULSION_OK:
+    NODE_CLASS_MAPPINGS["ULSFilmEmulsion"] = ULSFilmEmulsion
+    NODE_DISPLAY_NAME_MAPPINGS["ULSFilmEmulsion"] = "\u2b21 Polyhedron Film Emulsion"
+    NODE_CLASS_MAPPINGS["ULSGrainExtract"] = ULSGrainExtract
+    NODE_DISPLAY_NAME_MAPPINGS["ULSGrainExtract"] = "\u2b21 Polyhedron Grain Extract"
+if _FILM_OK:
+    NODE_CLASS_MAPPINGS["ULSDefectGenerator"] = ULSDefectGenerator
+    NODE_DISPLAY_NAME_MAPPINGS["ULSDefectGenerator"] = "\u2b21 Polyhedron Defect Generator"
+    NODE_CLASS_MAPPINGS["ULSDefectBank"] = ULSDefectBank
+    NODE_DISPLAY_NAME_MAPPINGS["ULSDefectBank"] = "\u2b21 Polyhedron Defect Bank"
+    NODE_CLASS_MAPPINGS["ULSFilmMonitor"] = ULSFilmMonitor
+    NODE_DISPLAY_NAME_MAPPINGS["ULSFilmMonitor"] = "\u2b21 Polyhedron Film Composer"
+    NODE_CLASS_MAPPINGS["ULSFXFilm"] = ULSFXFilm
+    NODE_DISPLAY_NAME_MAPPINGS["ULSFXFilm"] = "\u2b21 Polyhedron FX Film"
+    NODE_CLASS_MAPPINGS["ULSFXSampleClip"] = ULSFXSampleClip
+    NODE_DISPLAY_NAME_MAPPINGS["ULSFXSampleClip"] = "\u2b21 Polyhedron FX Sample Clip"
+    for _reg in (_reg_film_generator, _reg_film_monitor, _reg_film_match, _reg_fx):
+        try:
+            _reg()
+        except Exception as _e:
+            print(f"[PLS] \u26a0 Film routes not registered: {_e}")
+if _EMULSION_OK or _FILM_OK:
+    try:
+        from .nodes.ph_film_routes import register_film_routes
+        register_film_routes()
+    except Exception as _e:
+        print(f"[PLS] \u26a0 Grain / defect routes not registered: {_e}")
+
+# v413: Snapshot -- the server side of a frontend-only node: the whole workflow as one picture, sewn from tiles
+try:
+    from .nodes.ph_snapshot import register_snapshot_routes
+    register_snapshot_routes()
+except Exception as _e:
+    print(f"[PLS] \u26a0 Snapshot routes not registered: {_e}")
+
 _node_count = len(NODE_CLASS_MAPPINGS)
 _bridge_str = "✅" if _BRIDGE_OK else "⚠ unavailable"
 print(f"""
 ⚡ ============================================================
-   Polyhedron Suite  v412
+   Polyhedron Suite  v413
    {_node_count} Nodes  |  Bridge: {_bridge_str}
 ⚡ ============================================================
 """)

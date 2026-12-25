@@ -465,6 +465,11 @@ video.ph-tile-video { position:absolute; inset:0; width:100%; height:100%; objec
 .ph-media-prev-media .ph-dim-prev { position:absolute; top:5px; right:5px; z-index:3; background:#000b;
     color:#fff; border-radius:4px; font-size:11px; font-weight:600; line-height:1.3; padding:2px 7px;
     letter-spacing:.3px; box-shadow:0 1px 3px #0007; pointer-events:none; }
+.ph-media-prev-media .ph-gif-frames { position:absolute; left:5px; bottom:5px; z-index:3; background:#0b1622e0;
+    color:#9fc4e8; border:1px solid #2f4f70; border-radius:4px; font-size:10px; font-weight:600; line-height:1.3;
+    padding:2px 7px; letter-spacing:.3px; cursor:pointer; }
+.ph-media-prev-media .ph-gif-frames:hover { border-color:#5a9bd8; color:#d6e9fb; }
+.ph-media-prev-media .ph-gif-frames.on { background:#123a5ce0; border-color:#4a90d0; color:#e4f1fd; }
 .ph-br-dim { color:#888; font-size:10px; margin-left:6px; flex:none; white-space:nowrap; }
 .ph-media-empty { color:#777; padding:14px; text-align:center; grid-column:1 / -1; }
 /* image-batch preview (Selection column when Batch is ON) — counter + play stage */
@@ -1877,6 +1882,9 @@ class MediaLoaderUI {
             // Stufe B (v459): the paired audio rides in media_ref so the backend can
             // decode it for the AUDIO + muxed-VIDEO outputs (preview is unchanged).
             if (audOn) o.audio = audObj({});
+            // v1630: without a companion AUDIO carries the clip's own sound; one that was set aside
+            // with the button keeps it silent.
+            else if (a && a.file && v.kind === "video") o.audioOff = true;
             ref = JSON.stringify(o);
         } else if (audOn) {
             ref = JSON.stringify(audObj({ kind: "audio" }));
@@ -2229,8 +2237,9 @@ class MediaLoaderUI {
             // v476: a NEW video resets the video trim (fresh state, no trim window); re-
             // selecting the SAME video carries its trim forward (like the audio selection,
             // which a re-click leaves untouched).
+            // v1597: the listing calls a GIF an image; picked as a clip (all frames) it stays one on a re-click.
             this.state = sameVideo
-                ? { folder: this.folder, file: f.name, kind: f.kind, mtime: f.mtime || 0,
+                ? { folder: this.folder, file: f.name, kind: this._isGif(f) ? "video" : f.kind, mtime: f.mtime || 0,
                     trimStart: prev.trimStart, trimEnd: prev.trimEnd }
                 : { folder: this.folder, file: f.name, kind: f.kind, mtime: f.mtime || 0 };
             this.paused = false;          // a fresh pick auto-plays (loop) until the user pauses
@@ -2377,7 +2386,10 @@ class MediaLoaderUI {
         const f = { name: s.file, mtime: s.mtime || 0 };
         this._shownStamp = this._stampOf(s.folder, f);   // v1360: what this preview was drawn from
         const fobj = (this._files || []).find((x) => x.name === s.file);   // backend w/h for an instant badge
-        if (s.kind === "video") {
+        // v1597: a GIF read as a clip (kind "video", every frame) is still a picture to the browser -- a
+        // <video> cannot play one ("no video with supported format and MIME type found"). It goes down
+        // the <img> branch (the raw file animates there) and has no trim strip.
+        if (s.kind === "video" && !this._isGif(f)) {
             const v = document.createElement("video");
             // v626: play ONCE and stop (Frank). A fresh selection or a reload runs the
             // clip exactly one time to its end and holds there; pressing play again
@@ -2439,7 +2451,34 @@ class MediaLoaderUI {
             img.src = this._fileURLFor(s.folder, f);
             this.previewMediaEl.appendChild(img);
             if (fobj && fobj.w && fobj.h) this._setPrevDim(fobj.w, fobj.h);   // instant from the listing (true source dims)
+            if (this._isGif(f)) this._renderGifFrames();
         }
+    }
+
+    // v1597: a GIF goes down either path in the backend -- its first frame as a still (kind "image", what a
+    // click on the tile picks) or every frame as a clip (kind "video"). This chip in the Selection is the
+    // handle for that choice; it flips the kind of the pick, media_ref follows through the state setter.
+    _renderGifFrames() {
+        const s = this.state;
+        if (!this.previewMediaEl || !s || !s.file) return;
+        const all = s.kind === "video";
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ph-gif-frames" + (all ? " on" : "");
+        b.textContent = all ? "GIF \u00b7 all frames" : "GIF \u00b7 first frame";
+        b.title = all
+            ? "This GIF is read as a clip: every frame goes out of image / mask (frame_load_cap and frame_skip apply). Click to read only its first frame."
+            : "This GIF is read as a still: only its first frame goes out of image / mask. Click to read every frame as a clip.";
+        b.addEventListener("pointerdown", (e) => e.stopPropagation());
+        b.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const s0 = this.state;
+            const next = { ...s0, kind: all ? "image" : "video" };
+            delete next.trimStart; delete next.trimEnd; delete next.trimFixFrames;
+            this.state = next;
+            this._renderPreview();
+        });
+        this.previewMediaEl.appendChild(b);
     }
 
     _thumbURL(f) { return this._thumbURLFor(this.folder, f); }
@@ -3187,7 +3226,9 @@ class MediaLoaderUI {
         at.textContent = on ? "♪ Audio: ON" : "♪ Audio: OFF";
         at.title = on
             ? "Audio companion is ON — shown in the Selection and carried on the AUDIO / video_audio outputs. Click 📁 in the pane to jump to its folder; click here to set it aside (remembered)."
-            : "Audio companion is OFF. Click an audio tile to pair an audio with your image/video; it is remembered even when OFF.";
+            : (this.audioSel && this.audioSel.file
+                ? "Audio companion is OFF: the AUDIO output is silent. Click to take it back in (it is remembered)."
+                : "No audio paired: a video hands out its own sound on AUDIO. Click an audio tile to pair another one with your image/video.");
     }
 
     // v458: mark BOTH slots in the grid — the visual selection (orange .sel) and the
@@ -4393,17 +4434,25 @@ class MediaLoaderUI {
     // workflow that names its file in media_ref alone (made by a script, the API, another tool) lost the pick on
     // load: _syncRef emptied media_ref and the grid fell back to input. Now an empty selection adopts media_ref's
     // folder + file (the browsed folder goes there too) before the mirror is written back.
+    // v1527 (Frank's Z3 r4, 06.12.): media_ref ALSO wins when it names another file than the stored selection.
+    // The two only disagree when the workflow was written outside the UI (a script, a copied node) -- and then
+    // media_ref is the deliberate pick: a loader copied from Berry's master kept the master in its properties and
+    // silently ran it instead of the lace turn its media_ref named. The swap is said in the console.
     _adoptRef() {
         const p = (this.node.properties = this.node.properties || {});
         const s = p.ph_media_state;
-        if (s && s.file) return false;
         const raw = this._refWidget ? this._refWidget.value : "";
         if (!raw || typeof raw !== "string") return false;
         let r = null;
         try { r = JSON.parse(raw); } catch (e) { return false; }
         if (!r || typeof r !== "object" || r.vanished || !r.folder || !r.file) return false;
+        if (s && s.file) {
+            if (String(s.folder) === String(r.folder) && String(s.file) === String(r.file)) return false;
+            console.warn("[PLS] MediaLoader: the stored selection (" + s.folder + "\\" + s.file + ") differs from "
+                         + "media_ref (" + r.folder + "\\" + r.file + ") -- media_ref wins");
+        }
         const ext = String(r.file).split(".").pop().toLowerCase();
-        const kind = r.kind || (["mp4", "mov", "webm", "mkv", "avi", "gif", "m4v"].includes(ext) ? "video" : "image");
+        const kind = r.kind || (["mp4", "mov", "webm", "mkv", "avi", "m4v"].includes(ext) ? "video" : "image");   // v1597: a GIF without a kind is a still, as _kind_for says
         const st = { folder: String(r.folder), file: String(r.file), kind, mtime: +r.mtime || 0 };
         if (+r.vtrimStart || +r.vtrimEnd) { st.trimStart = +r.vtrimStart || 0; st.trimEnd = +r.vtrimEnd || 0; }   // a video's trim
         p.ph_media_state = st;

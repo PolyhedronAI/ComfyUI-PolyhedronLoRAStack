@@ -25,7 +25,7 @@ WHAT IT PROVES (each line is a PASS/FAIL)
      DARE variant, Apply, weight rules and the picker through shared code
   K  the Stack panel's picker shows the choice (v938)
   I  Nodes 2.0 (v937): panel \u21b5 and order badge through the SAME functions,
-     warnings from checkConflicts, the weight-header explainer
+     no conflict warnings (v1589), the weight-header explainer
 
 REQUIREMENTS (not pack requirements -- this is a bench tool)
 ------------------------------------------------------------
@@ -288,8 +288,8 @@ async def run(url):
           n._ulsSync(); }""")
         await page.locator(".uls-dom .uls-dom-add").first.click()   # any commit redraws
         await page.wait_for_timeout(400)
-        gw = await page.locator(".uls-dom .uls-dom-gwarn").count()
-        verdict(gw >= 1, "I5 Nodes 2.0: global weight warning from checkConflicts (%d)" % gw)
+        gw = await page.locator(".uls-dom .uls-dom-gwarn, .uls-dom .uls-dom-rwarn").count()
+        verdict(gw == 0, "I5 Nodes 2.0: no conflict warning even at weight 6 x 2 (v1589: the warnings are gone) (%d)" % gw)
         tip = await page.evaluate("document.querySelector('.uls-dom .uls-dom-whdr')?.title || ''")
         verdict(tip.startswith("Weight / CLIP Strength\nClick: model weight."),
                 "I6 Nodes 2.0: weight-header explainer from the shared lines")

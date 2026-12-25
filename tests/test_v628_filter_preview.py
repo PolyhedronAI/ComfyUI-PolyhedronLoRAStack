@@ -52,7 +52,10 @@ CANON = ("exposure", "temperature", "tint", "contrast", "gamma", "shadows",
          # v1324 (window): appended -- DECLARED, same law
          "harmonize_window",
          # v1329 (edge masking): appended -- DECLARED, same law
-         "sharpen_masking")
+         "sharpen_masking",
+         # v1530 (harmonize_reference): appended -- DECLARED, same law
+         # (AMENDED v1535: the guard was not followed in v1530 and read red since)
+         "harmonize_reference")
 
 
 def _fail(msg):

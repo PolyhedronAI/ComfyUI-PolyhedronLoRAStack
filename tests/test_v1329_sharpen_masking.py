@@ -185,7 +185,8 @@ def evaluate(py_src, js_src):
         out = np.asarray(node.apply(PIC[None], **kw)["result"][0])[0]
     if float(np.max(np.abs(out - m._sharpen_np(PIC, AMT, RAD, T, 0.7)))) > 1e-6:
         errs.append("M7 apply() does not pass sharpen_masking")
-    if m.FILTER_CANON[24] != "sharpen_masking" or len(m.FILTER_CANON) != 25:
+    # AMENDED v1530: harmonize_reference appended after it (slot 25)
+    if m.FILTER_CANON[24] != "sharpen_masking" or len(m.FILTER_CANON) != 26 or m.FILTER_CANON[25] != "harmonize_reference":
         errs.append("M7 canon slot 24 (the end)")
     if (m.MASK_SIGMA_K, m.MASK_LO, m.MASK_HI) != (2.0, 0.04, 0.07):
         errs.append("M7 python constants")
@@ -195,7 +196,7 @@ def evaluate(py_src, js_src):
 
 
 FAILS.extend(evaluate(PY_SRC, JS_SRC))
-check("harmonize_window: 0,\n    sharpen_masking: 0.0,\n};" in JS_SRC, "M7 CANON_DEFAULTS sharpen_masking 0")
+check("harmonize_window: 0,\n    sharpen_masking: 0.0, harmonize_reference: \"whole picture\",\n};" in JS_SRC, "M7 CANON_DEFAULTS sharpen_masking 0")   # AMENDED v1530
 check(re.search(r'const LIVE_WIDGETS = GRADE_WIDGETS\.concat\(\[[^\]]*"sharpen_masking"', JS_SRC) is not None,
       "M7 sharpen_masking must be a live preview widget")
 check(re.search(r"_previewRadius\(sharpR, src\.width, node\._pfSrcW\), sharpT, sharpM\)", JS_SRC) is not None

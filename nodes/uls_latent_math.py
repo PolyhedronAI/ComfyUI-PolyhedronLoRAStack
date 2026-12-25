@@ -318,8 +318,3 @@ def plan_latent_shape(latent_type, width, height, length, batch_size,
         return (b, ch, latent_frames(length, latent_type), lh, lw)
     return (b, ch, lh, lw)
 
-
-def spatial_divisor(latent_type):
-    """VAE spatial divisor for the type (default 8 if unknown)."""
-    spec = TYPE_SPEC.get(canonical_type(latent_type))
-    return spec[1] if spec else 8

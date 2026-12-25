@@ -309,17 +309,6 @@ def shift_sound(tr, aoff):
     return out
 
 
-def layer_ranges(pieces):
-    """[(film_in, film_out)] of a layer's material (its non-gap pieces)."""
-    out, acc = [], 0
-    for p in pieces:
-        n = _length(p)
-        if not is_gap(p):
-            out.append((acc, acc + n))
-        acc += n
-    return out
-
-
 def gap_piece(n):
     """n film frames of nothing."""
     return {"k": GAP, "a": GAP_A, "b": GAP_A + max(1, int(n)), "speed": 1.0}

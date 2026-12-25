@@ -68,6 +68,7 @@ const POLY_CANVAS_NODES = new Set([
     "ULSAnySwitch", "ULSAnySwitchInv", "ULSCLIPTextEncode",
     "ULSEmptyLatent", "ULSFilter", "ULSInt",
     "ULSLoadCLIP", "ULSLoadModel", "ULSLoadVAE", "ULSNote",
+    "ULSFXFilm",
     "ULSSeed", "ULSWanSigmaSchedule",
 ]);
 
@@ -84,12 +85,12 @@ const POLY_CANVAS_NODES = new Set([
 // v959: AnySwitch/-Inv left this list -- they carry a view now
 // (uls_extras_dom.js) and are classified through it.
 const VUE_USABLE = new Set([
-    "ULSEmptyLatent", "ULSNote", "ULSSeed", "ULSWanSigmaSchedule",
+    "ULSEmptyLatent", "ULSNote", "ULSSeed", "ULSWanSigmaSchedule", "ULSFXFilm",
 ]);
 
 // v921: hand-kept -- it had drifted to v609 while the carrier was at
 // v920, and this string is what the About page shows the user.
-const PLUGIN_VERSION = "v412";
+const PLUGIN_VERSION = "v413";
 // v303: 8s — 3s false-positived on large workflows / slow first draws.
 // LiteGraph culls offscreen nodes (onDrawForeground never runs for them), so
 // the notice can still appear for an offscreen-but-healthy node; the draw

@@ -84,11 +84,11 @@ def evaluate(core, switch):
         return ["node driver failed: " + str(err)]
     if o["hidden"] != [2, 4]:
         errs.append("H1 hidden rows %r (existing groups only, reading order)" % o["hidden"])
-    if o["labels"] != [None, "3 hidden \u00b7 show all"]:
+    if o["labels"] != [None, "Show"]:      # AMENDED v1712: plain words
         errs.append("H2 labels %r" % o["labels"])
     if o["h"] != [98, 98, 24 + 44 + 8 + 36 + 8]:
         errs.append("H2 heights %r" % o["h"])
-    if "2 hidden \u00b7 show all" not in o["texts"] or "+ group 2" not in o["texts"] \
+    if "Show" not in o["texts"] or "+ group 2" not in o["texts"] \
             or "+ group 4" not in o["texts"]:
         errs.append("H3 drawn texts %r" % o["texts"])
     if o["size"] != 24 + 44 + 8 + 36 + 8:
@@ -107,10 +107,10 @@ def evaluate(core, switch):
 FAILS.extend(evaluate(CORE, SWITCH))
 
 MUT = [
-    ("stale ids counted", "return readingOrder(phOnly(groups)).filter((r) => want.has(String(r.group.id)));",
+    ("stale ids counted", "return byNumber(readingOrder(phOnly(groups))).filter((r) => want.has(String(r.group.id)));",
      "return (hidden || []).map((id) => ({ group: { id: Number(id), title: String(id) }, depth: 0 }));"),
     ("grey row does not restore",
-     "p.ph_hidden = (p.ph_hidden || []).filter((id) => String(id) !== String(h.group.id));", "p.ph_hidden = p.ph_hidden;"),
+     "ph_hidden: (p.ph_hidden || []).filter((h) => String(h) !== String(id)),", "ph_hidden: p.ph_hidden,"),   # v1711: the click's one function
     ("height ignores hidden rows", "(k > 0 ? HID_SEP + k * HID_H : 0)", "0"),
 ]
 caught = 0
