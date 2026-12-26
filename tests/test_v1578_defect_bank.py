@@ -157,7 +157,7 @@ try:
         _need(req[req.index("defect_bank"):][:19] == ["defect_bank", "defects", "gate", "defect_size", "scratch_light", "intermittency", "gate_hair", "clip_lines", "clip_scuffs", "clip_dust", "wear_frequency", "wear_strength", "wear_blend", "clip_line_width", "profile_lines", "profile_scratches", "profile_specks_light", "profile_specks_dark", "profile_mix"]   # AMENDED v1590, v1592, v1593, v1594   # AMENDED v1611: profile_* appended
                and "pack" in it["required"]["defect_bank"][0]
               and it["required"]["defect_bank"][1]["default"] == "none", "D5 three widgets appended, banks listed")
-        bl = open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v414.txt"), encoding="utf-8").read()
+        bl = open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v415.txt"), encoding="utf-8").read()
         _need("ULSFXFilm\tpreset," + ",".join(FX.F_FIELDS) + ",defect_bank,defects,gate,defect_size,scratch_light,intermittency,gate_hair,clip_lines,clip_scuffs,clip_dust,wear_frequency,wear_strength,wear_blend,clip_line_width,profile_lines,profile_scratches,profile_specks_light,profile_specks_dark,profile_mix,damage,vary_by_seed,vary_seed,vary_amount\n" in bl, "D5 baseline line")   # AMENDED v1592   # AMENDED v1611: profile_* appended   # AMENDED v1697: damage and the three vary_* fields were appended after it (v1691)
         fdef = {k: (v[1]["default"] if len(v) > 1 and "default" in v[1] else v[0][0]) for k, v in it["required"].items()
                 if k not in ("image", "preset")}
@@ -207,7 +207,7 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 init = open(os.path.join(ROOT, "__init__.py"), encoding="utf-8").read()
-ids = open(os.path.join(ROOT, "NODE_IDS_baseline_v414.txt"), encoding="utf-8").read().split("\n")
+ids = open(os.path.join(ROOT, "NODE_IDS_baseline_v415.txt"), encoding="utf-8").read().split("\n")
 _need('NODE_CLASS_MAPPINGS["ULSDefectBank"] = ULSDefectBank' in init and "ULSDefectBank" in ids, "D6 registered")
 _need(bool(re.search(r"Polyhedron Defect Bank", init)), "D6 display name")
 

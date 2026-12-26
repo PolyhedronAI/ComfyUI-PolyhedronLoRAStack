@@ -580,8 +580,9 @@ in-graph mask surgery.
 One output node for stills, image sequences, videos (with muxed audio)
 and masks. It picks the writer from what is actually wired to it, embeds
 the workflow so the file can be dragged back into ComfyUI — and when it
-writes a clip it drops a **still frame beside it as a control image**,
-because an .mp4 cannot carry a workflow but a PNG can.
+writes a clip it drops a **still frame beside it as a control image**.
+Every video preset carries the workflow too (`save_metadata`); a GIF
+cannot, and ComfyUI opens none from an MKV.
 
 ![Polyhedron Save: inputs, widgets and the in-node player](assets/save_node.png)
 
@@ -674,7 +675,7 @@ lossless); ProRes/FFV1 ignore it.
 | `pingpong` | Appends the reversed frames for a seamless boomerang loop. |
 | `loop_count` | GIF / animated-WebP loops, 0 = forever. |
 | `trim_to_audio` | Cuts the longer of clip and audio so both end together. |
-| `save_metadata` | Embeds workflow + prompt (PNG text / MP4 metadata). |
+| `save_metadata` | Embeds workflow + prompt, so the file can be dragged back into ComfyUI: PNG, WebP, MP4, MOV and WebM, in every video preset. A GIF cannot carry it, and ComfyUI opens none from an MKV. Switch it off for a clip you publish without its prompt. |
 | `save_output` | On: write to `ComfyUI/output/`. Off: temp dir — preview only, keeps output/ clean while iterating. |
 
 ---

@@ -31,6 +31,7 @@ lazily and every non-essential step (metadata embed, audio mux) is defensive -- 
 failure there logs and degrades, it never loses the render.
 """
 
+import json
 import os
 import re
 from fractions import Fraction   # v1280: stdlib, always -- the PyAV path needs it even without comfy_api
@@ -121,6 +122,19 @@ def _metadata_allowed(save_metadata):
         return not bool(getattr(_cli, "disable_metadata", False))
     except Exception:
         return True
+
+
+def _file_metadata(save_metadata, prompt, extra_pnginfo):
+    """What a video file carries: {"prompt": ..., "workflow": ...}, or None when metadata is off. v1718: one place for
+    every video backend -- only the native H.264 one had it, the others dropped the workflow without a word."""
+    if not _metadata_allowed(save_metadata):
+        return None
+    meta = {}
+    if prompt is not None:
+        meta["prompt"] = prompt
+    if extra_pnginfo is not None:
+        meta.update(extra_pnginfo)
+    return meta
 
 
 def _even_dims(width, height):
@@ -293,8 +307,10 @@ class ULSSave:
                 }),
                 "save_metadata": ("BOOLEAN", {
                     "default": True,
-                    "tooltip": "Embed the workflow + prompt (PNG text / MP4 metadata) so the file "
-                               "can be dragged back into ComfyUI.",
+                    "tooltip": "Embed the workflow + prompt so the file can be dragged back into ComfyUI: "
+                               "PNG, WebP, MP4, MOV and WebM, every video preset. A GIF cannot carry it, "
+                               "and ComfyUI opens none from an MKV. Off: the file carries neither -- for a "
+                               "clip you publish without its prompt.",
                 }),
                 "save_output": ("BOOLEAN", {
                     "default": True,
@@ -705,15 +721,16 @@ class ULSSave:
         path = os.path.join(full, name)
 
         backend = p["backend"]
+        meta = _file_metadata(save_metadata, prompt, extra_pnginfo)
         if backend == "native":
             with _blocking("Save", "save:native", size=float(w * h * int(frames.shape[0])) / 1e6,
                            what="encode %df %dx%d (native)" % (int(frames.shape[0]), w, h)):
-                self._write_native(frames, audio_dict, fps, path, save_metadata, prompt, extra_pnginfo)
+                self._write_native(frames, audio_dict, fps, path, meta)
         elif backend == "pillow":
-            self._write_pillow_anim(frames, mask if alpha else None, p, fps, int(loop_count), path)
+            self._write_pillow_anim(frames, mask if alpha else None, p, fps, int(loop_count), path, meta)
         else:
             self._write_pyav(frames, mask if alpha else None, audio_dict, p,
-                             fps, int(quality), path)
+                             fps, int(quality), path, meta)
 
         print(f"[PLS] Save: video '{video_preset}' [{backend}] {int(frames.shape[0])}f "
               f"{w}x{h} @ {fps:.2f}fps audio={'yes' if audio_dict is not None and U.audio_pass_supported(video_preset) else 'no'} "
@@ -821,7 +838,7 @@ class ULSSave:
             print(f"[PLS] Save: trim_to_audio skipped ({e!r}).")
         return frames, audio_dict
 
-    def _write_native(self, frames, audio_dict, fps, path, save_metadata, prompt, extra_pnginfo):
+    def _write_native(self, frames, audio_dict, fps, path, meta=None):
         """H.264 MP4 via ComfyUI's own VideoFromComponents.save_to (audio muxed
         by the component)."""
         if not _HAS_VIDEO_API:
@@ -830,13 +847,6 @@ class ULSSave:
         img_t = torch.from_numpy(np.ascontiguousarray(np.clip(frames[..., :3], 0.0, 1.0)))
         vid = VideoFromComponents(VideoComponents(
             images=img_t, frame_rate=Fraction(fps).limit_denominator(100000), audio=audio_dict))
-        meta = None
-        if _metadata_allowed(save_metadata):
-            meta = {}
-            if prompt is not None:
-                meta["prompt"] = prompt
-            if extra_pnginfo is not None:
-                meta.update(extra_pnginfo)
         try:
             if _HAS_VIDEO_ENUMS:
                 vid.save_to(path, format=VideoContainer.MP4, codec=VideoCodec.H264, metadata=meta)
@@ -845,7 +855,7 @@ class ULSSave:
         except TypeError:  # older save_to without metadata kwarg
             vid.save_to(path)
 
-    def _write_pillow_anim(self, frames, mask, p, fps, loop_count, path):
+    def _write_pillow_anim(self, frames, mask, p, fps, loop_count, path, meta=None):
         """Animated GIF / WebP via Pillow -- no ffmpeg, no PyAV."""
         from PIL import Image
         msk = _mask_frames(_to_np(mask), int(frames.shape[0]))
@@ -868,8 +878,22 @@ class ULSSave:
         with _blocking("Save", "save:pillow:%s" % p["ext"], size=_n * _mp,
                        what="write %s (%d frames)" % (p["ext"], _n)):
             if p["ext"] == "webp":
+                if meta:
+                    # v1718: the same two EXIF tags as a still WebP; written with the frames, never by saving again
+                    try:
+                        exif = Image.Exif()
+                        if "workflow" in meta:
+                            exif[0x010e] = "Workflow:" + json.dumps(meta["workflow"])
+                        if "prompt" in meta:
+                            exif[0x010f] = "Prompt:" + json.dumps(meta["prompt"])
+                        save_kwargs["exif"] = exif.tobytes()
+                    except Exception as e:  # pragma: no cover -- never lose the clip
+                        print(f"[PLS] Save: WebP metadata skipped ({e!r}).")
                 pil_frames[0].save(path, "WEBP", lossless=True, **save_kwargs)
             else:  # gif
+                if meta:
+                    print("[PLS] Save: a GIF cannot carry the workflow (ComfyUI reads none from it) -- save_metadata "
+                          "has no effect here. Keep the workflow with a second Save (PNG, WebP or MP4).")
                 # v1426: one exact palette for the whole clip, no dithering. Pillow's own convert("P") put frame 1 on
                 # the web palette with error diffusion (97 % of a pixel-art frame off) and gave every later frame
                 # its own palette -- pixel art came out speckled.
@@ -885,7 +909,7 @@ class ULSSave:
                     save_kwargs["transparency"] = 0
                 pf[0].save(path, "GIF", optimize=False, **save_kwargs)
 
-    def _write_pyav(self, frames, mask, audio_dict, p, fps, quality, path):
+    def _write_pyav(self, frames, mask, audio_dict, p, fps, quality, path, meta=None):
         """The pro-master encoder on ComfyUI's bundled PyAV. 10-bit pix_fmts get a
         16-bit intermediate; intra presets force GOP=1. Audio mux is defensive.
         v1584: the audio stream is created BEFORE the first packet (a container writes its header with the
@@ -898,8 +922,18 @@ class ULSSave:
         ten = bool(p.get("ten_bit"))
         src_fmt = ("rgba64le" if ten else "rgba") if alpha else ("rgb48le" if ten else "rgb24")
 
-        container = av.open(path, mode="w")
+        # v1718: the workflow travels in every preset, not in the native one alone. MP4 / MOV need the two flags of
+        # ComfyUI's own writer: without use_metadata_tags the muxer drops unknown keys, and faststart puts them at
+        # the head of the file, where the frontend looks.
+        isobmff = p.get("ext") in ("mp4", "mov")
+        if meta and p.get("ext") == "mkv":
+            print("[PLS] Save: the workflow is written into the MKV, but ComfyUI opens none from an MKV dropped on the "
+                  "canvas. Keep it at hand with a second Save (PNG or MP4).")
+        container = av.open(path, mode="w", options=(
+            {"movflags": "use_metadata_tags+faststart"} if meta and isobmff else {}))
         try:
+            for key, value in (meta or {}).items():         # before the first packet: it goes into the header
+                container.metadata[key] = json.dumps(value)
             vstream = container.add_stream(p["vcodec"], rate=Fraction(fps).limit_denominator(100000))
             vstream.width, vstream.height = int(frames.shape[2]), int(frames.shape[1])
             vstream.pix_fmt = p["pix_fmt"]

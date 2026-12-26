@@ -99,7 +99,7 @@ try:
     i1, i2 = fxn.find('"wear_blend": ('), fxn.find('"clip_line_width": ("FLOAT", {"default": 1.0, "min": 0.2, "max": 1.0')
     _need(0 < i1 < i2, "L5 clip_line_width appended after wear_blend (0.2..1, default 1)")
     _need("clip_line_width=float(clip_line_width)" in fxn, "L5 passed to the bank")
-    bl = [l for l in open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v414.txt"), encoding="utf-8").read().split("\n")
+    bl = [l for l in open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v415.txt"), encoding="utf-8").read().split("\n")
           if l.startswith("ULSFXFilm\t")]
     _need(bl and bl[0].endswith(",wear_blend,clip_line_width,profile_lines,profile_scratches,profile_specks_light,profile_specks_dark,profile_mix,damage,vary_by_seed,vary_seed,vary_amount"), "L5 widget baseline extended")   # AMENDED v1611: profile_* appended   # AMENDED v1697: damage and the three vary_* fields were appended after it (v1691)
     src = open(os.path.join(NODES, "ph_film_defects.py"), encoding="utf-8").read()

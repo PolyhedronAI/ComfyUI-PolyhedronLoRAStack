@@ -94,7 +94,7 @@ s5, f5 = in_order(FD)
 _need(np.array_equal(s5, f5), "K5 frame 5 after 0..4 = frame 5 started cold")
 FX = open(os.path.join(NODES, "ph_fx_nodes.py"), encoding="utf-8").read()
 UD = open(os.path.join(NODES, "ph_userdata.py"), encoding="utf-8").read()
-order = [l for l in open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v414.txt"), encoding="utf-8").read().split("\n")
+order = [l for l in open(os.path.join(ROOT, "WIDGET_ORDER_baseline_v415.txt"), encoding="utf-8").read().split("\n")
          if l.startswith("ULSFXFilm\t")]
 tmp = tempfile.mkdtemp(prefix="pls1611_")
 bad = os.path.join(tmp, "x.json")
